@@ -25,6 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:46px;border:1.5px solid var(--line);background:var(--bg);border-radius:var(--r);padding:8px 14px;font-weight:600}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.touch :is(button,a,summary,dialog,[tabindex]):focus-visible{outline:none}
 .main{background:var(--act);color:var(--acton);border-color:var(--act)}
 .link{border:0;background:none;padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
 input,select,textarea{width:100%;min-height:46px;font-size:16px;border:1.5px solid var(--line);border-radius:min(var(--r),14px);background:var(--bg);padding:9px 12px}
@@ -706,6 +707,8 @@ const sfx=(()=>{
 const TABS=['closet','laundry','sort','letgo','settings','set-look','set-sound','set-motion','set-open'],PACE=950;
 let at=null,clear=0,until=0;
 addEventListener('pointerdown',e=>{at=[e.clientX,e.clientY]},true);
+// The focus ring helps people who use a keyboard. After a tap, the browser would put it on the first button of every sheet, so it waits for Tab or an arrow key.
+{const root=document.documentElement.classList;if(matchMedia('(pointer:coarse)').matches)root.add('touch');addEventListener('pointerdown',()=>root.add('touch'),true);addEventListener('keydown',e=>{if(/^(Tab|Arrow)/.test(e.key)&&!e.target.matches?.('input,textarea,select')||e.key==='Tab')root.remove('touch')},true)}
 // A strip of the look crosses once, left/right or downward. wide is its size, lean its slant.
 const strip=(look,wide,lean=0,down)=>({w,h},dir)=>{
   const len=down?h:w,B=Math.max(70,len*wide),s=w*lean,far=B/2+s+4,from=down?-far:dir>0?len+far:-far,to=down?len+far:dir>0?-far:len+far;
