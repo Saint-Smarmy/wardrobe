@@ -226,6 +226,8 @@ dialog{border-radius:16px 16px 0 0;padding-top:20px}dialog::before{content:"";po
 .savebar.ends{display:flex;justify-content:space-between;align-items:center}.savebar.ends .main{min-width:140px}
 .main.danger{background:var(--go);border-color:var(--go);color:var(--bg)}
 .danger2{color:var(--go);border:1.5px solid var(--go)!important}
+.talk{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center}.talk>span,.talk .pic{display:block;width:92px}#tell{min-height:78px}.talk>span[hidden]{display:none}.talk>span[hidden]+div{grid-column:1/-1}.talk b{font-size:19px;line-height:1.25}.talk p{margin:6px 0 0}#sheet:has(.talk) #how{font-weight:400;margin:0}
+#sheet:has(.talk){margin:0 auto auto;border-radius:0 0 16px 16px;padding-top:max(14px,env(safe-area-inset-top,0px))}#sheet:has(.talk)::before{display:none}#tideas:empty{display:none}
 </style></head><body>
 <div id="app">
 <header><div class="in"><button id="brand" type="button" aria-label="Wardrobe, go to the start"><svg class="logo" viewBox="86 28 228 344" aria-hidden="true"><path d="M116 58q84-40 168 0M96 58h208v24H96zM108 82v244M292 82v244M98 326h204v18H98zM122 344v18M278 344v18M200 82v244M178 190v28M222 190v28"/></svg><h1>Wardrobe</h1></button><button id="help" type="button" data-a="guide" aria-label="How it works"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.700 2.700 0 1 1 4 2.400c-.9.500-1.300 1-1.300 2M12 16.800v.1"/></svg></button><button id="more" type="button" data-v="settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z"/></svg></button></div></header>
@@ -736,7 +738,7 @@ async function addBatch(list){
   work()}
 async function work(){
   if(working)return;working=true;let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch{}
-  for(let x;x=waiting()[0];){progress();await lookAt(x.id).catch(()=>{const y=items.get(x.id);if(y?.raw)change(y.id,{raw:0,...named(y)})});files.delete(x.id);patch(x.id);if(view==='closet'&&!$('sheet').open)tiles()}
+  for(let x;x=waiting()[0];){progress();await lookAt(x.id).catch(()=>{const y=items.get(x.id);if(y?.raw)change(y.id,{raw:0,...named(y)})});files.delete(x.id);patch(x.id);if(talk)looked(x.id);if(view==='closet'&&!$('sheet').open)tiles()}
   working=false;progress();lock?.release().catch(()=>{})}
 async function lookAt(id){
   const was=items.get(id).photo;let c,r;const f=files.get(id);if(f)try{c=await small(f)}catch{}
@@ -749,7 +751,7 @@ function named(y){
   const g=seen.get(y.id),keep=draft,d={text:'',type:y.picked,see:g};draft=d;const f=facts(d);draft=keep;const category=y.picked||f.category||y.category,o={category};
   if(!y.name||y.name===y.auto)o.name=o.auto=f.name||(category==='Other'?'New piece':label(category));if(!y.color&&f.color)o.color=f.color;return o}
 const left2=()=>{const l=unchecked(),n=l.filter(x=>x.raw).length;return getting?`Getting ${getting} ${getting===1?'photo':'photos'} ready…`:n?`Working on ${l.length-n+1} of ${l.length}. You can start filling things in.`:''};
-function progress(){if(view!=='batch'||!$('bprog'))return;const l=unchecked(),n=l.filter(x=>x.raw).length,t=left2();$('bprog').hidden=!t;$('bsay').textContent=t;$('bbar').style.width=(getting?0:Math.round(100*(l.length-n)/(l.length||1)))+'%';$('bdone').textContent=`Done with all ${l.length}`;$('ball').textContent=`Fill in all ${l.length}`}
+function progress(){if(view!=='batch'||!$('bprog'))return;const l=unchecked(),n=l.filter(x=>x.raw).length,t=left2();$('bprog').hidden=!t;$('btalk').disabled=!!getting;$('bsay').textContent=t;$('bbar').style.width=(getting?0:Math.round(100*(l.length-n)/(l.length||1)))+'%';$('bdone').textContent=`Done with all ${l.length}`;$('ball').textContent=`Fill in all ${l.length}`}
 const row=x=>`<li class="chk" data-id="${esc(x.id)}"><button class="shot" data-open="${esc(x.id)}" aria-label="More about ${esc(x.name||'this piece')}"><span class="ph">${pic(x)}</span>More</button><div class="what"><input data-f="name" aria-label="Item" value="${esc(x.name)}" placeholder="${x.raw?'Looking at the photo…':'What is it?'}"><select data-btype aria-label="Type">${CATS.map(c=>`<option value="${esc(c)}"${c===x.category?' selected':''}>${esc(label(c))}</option>`).join('')}</select><div class="two"><label>Brand<input data-f="brand" list="brands" autocomplete="off" value="${esc(x.brand)}"></label><label>Size<input data-f="size" autocomplete="off" value="${esc(x.size)}"></label></div><div class="lab own mark" role="group" aria-label="Does it fit?"><span>Fits?</span><div class="seg">${[['yes','Yes'],['no','No']].map(([v,l])=>`<button data-bfit="${v}" aria-pressed="${x.fits===v}">${l}</button>`).join('')}</div></div></div></li>`;
 function patch(id){ // new facts on one card, without touching a box someone is typing in
   const x=items.get(id),li=view==='batch'&&document.querySelector(`.chk[data-id="${id}"]`);if(!x||!li)return;li.querySelector('.ph').innerHTML=pic(x);
@@ -760,6 +762,7 @@ function batchPage(){
   const seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-ball="${k}" data-val="${v}" aria-pressed="false">${n}</button>`).join('')}</div>`,n=l.filter(x=>x.raw).length;
   return`<div class="batch"><div id="bprog"${t?'':' hidden'}><p class="soft" id="bsay" role="status">${t}</p><div class="bar"><i id="bbar" style="width:${Math.round(100*(l.length-n)/(l.length||1))}%"></i></div></div>
 <p class="soft">They are saved. Add what a photo can’t show, and fix anything that looks wrong.</p>
+<button class="many" id="btalk" data-a="talk"${getting?' disabled':''}>${micIcon}<span><b>Say the details</b><small>One piece after another. Say “next” to move on.</small></span></button>
 <details class="same" open><summary>Same for all of them?</summary><div class="two"><label>Brand<input id="b-brand" list="brands" autocomplete="off"></label><label>Size<input id="b-size" autocomplete="off"></label></div><label>Type<select id="b-type"><option value="">Go by each photo</option>${CATS.map(c=>`<option value="${esc(c)}">${esc(label(c))}</option>`).join('')}</select></label><div class="lab own mark"><span>Do they fit?</span>${seg('fits',[['yes','Yes'],['no','No']])}</div><div class="lab own mark"><span>Keep them?</span>${seg('status',[['keep','Keep'],['maybe','Maybe'],['go','Let go']])}</div><button id="ball" data-a="fillAll">Fill in all ${l.length}</button></details>
 <datalist id="brands">${top(all(),'brand',12).map(b=>`<option value="${esc(b)}">`).join('')}</datalist><ul class="batchlist" id="rows">${l.map(row).join('')}</ul><div class="savebar"><button class="main" id="bdone" data-a="batchDone">Done with all ${l.length}</button></div></div>`}
 // One answer for the whole batch: a type goes to every piece, the rest only fills boxes that are still empty.
@@ -770,6 +773,53 @@ function fillAll(){
   toast(n?`Filled in ${n} ${n===1?'piece':'pieces'}`:'Nothing to fill in. Type a brand or size first.',n?()=>{for(const x of old){const y=items.get(x.id);if(y)change(x.id,{brand:x.brand,size:x.size,fits:x.fits,status:x.status,picked:x.picked||'',...(x.raw&&!y.raw?named({...y,picked:x.picked||'',name:y.name===y.auto?'':y.name}):{category:x.category,name:x.name,auto:x.auto||''})});patch(x.id)}toast('Put back as it was')}:null,12000)}
 // "Old Navy size 32 30, they fit" said into the Brand box goes to the right boxes.
 function split(v,x){const r=hear(v,known());return r.brand&&(r.size||r.fits)?{brand:r.brand,...(r.size&&!x.size?{size:r.size}:{}),...(r.fits&&!x.fits?{fits:r.fits}:{})}:{}}
+/* ---------- Say the details ---------- One box for the whole batch. The person talks through the pieces and says "next" in between, or taps Next.
+   Spoken words are never taken out of the box while someone talks, because a phone's own dictation can stop or repeat itself when the box is changed. */
+let talk=null;
+const NEXT=/(?:^|[\s,.;:!?]+)(?:(?:and|okay|ok|then|go to|the|skip to)\s+)*(?:next|skip)(?:\s+(?:one|piece|item|photo|it|this one|this))?(?=[\s,.;:!?]|$)[\s,.;:!?]*/i,TOLD=['name','category','picked','color','brand','size','fits','status','way','worn','n'];
+function talkSheet(){
+  const l=unchecked();if(!l.length)return;const at=Math.max(0,l.findIndex(x=>!x.brand&&!x.size));
+  talk={ids:l.map(x=>x.id),at,from:at,snap:new Map(),was:new Map(l.map(x=>[x.id,{...x}])),eaten:'',when:0,on:false,t:0};
+  sheet(`<div class="top"><h2 id="tcount"></h2><button data-a="close">Close</button></div><div class="bar"><i id="tbar"></i></div><div class="talk"><span id="tpic"></span><div role="status"><b id="tname"></b><p id="tfacts"></p></div></div>
+<div class="lab"><div class="say"><textarea id="tell" aria-label="Brand, size and fit" rows="2" autocapitalize="sentences" placeholder="Old Navy, medium, fits"></textarea>${micOK?`<button class="mic main" id="mic" data-a="mic" aria-label="Speak">${micIcon}</button>`:''}</div><p class="soft" id="how">${micOK?'Tap the mic':'Tap the mic on your keyboard'}. Say “next” to move on, or “same” to copy the last piece.</p></div><div class="seg" id="tgo"><button data-a="talkBack" id="tback">Back</button><button class="main" data-a="talkNext" id="tnext">Next</button></div><div class="ideas" id="tideas"></div>`);
+  showTalk();$('tell').focus()}
+function showTalk(){
+  const t=talk,n=t.ids.length,x=items.get(t.ids[t.at]),end=t.at>=n;$('tcount').textContent=end?'All done':`${t.at+1} of ${n}`;$('tbar').style.width=Math.round(100*t.at/n)+'%';
+  $('tpic').innerHTML=end||!x?'':pic(x);$('tpic').hidden=end;$('tname').textContent=end?`That was the last of ${n}.`:x?.name||(x?.raw?'Looking at the photo…':'Removed');
+  const f=end||!x?[]:[x.brand,x.size&&'Size '+x.size,x.fits&&(x.fits==='yes'?'Fits':"Doesn't fit"),ST[x.status]&&x.status?ST[x.status]:'',many(x)>1&&many(x)+' of these'].filter(Boolean);
+  $('tfacts').textContent=end?'Everything is saved.':f.join(', ')||'Nothing added yet';$('tback').disabled=!t.at;$('tnext').textContent=end?'See them all':t.at===n-1?'Finish':'Next';
+  const p=items.get(t.ids[t.at-1]),o=[];if(!end&&x){if(p&&(p.brand||p.size)&&!x.brand&&!x.size)o.push(['same','Same as last: '+[p.brand,p.size].filter(Boolean).join(', ')]);
+    if(!x.brand)for(const b of top(all(),'brand',3))if(b!==p?.brand)o.push([b,b]);if(!x.size)for(const z of top(all().filter(y=>y.category===x.category),'size',2))o.push(['size '+z,'Size '+z])}
+  $('tideas').innerHTML=o.slice(0,4).map(([v,l])=>`<button data-tput="${esc(v)}">${esc(l)}</button>`).join('')}
+// What was said about one piece, on top of what was known before. Words win over the photo.
+function told(s,text,prev){
+  const o={},m=text.match(/\bsame(?: (brand|size))?(?: as (?:the )?(?:last|previous|before)(?: one)?| again| thing)?\b/i);
+  if(m){text=text.replace(m[0],' , ');for(const k of m[1]?[m[1].toLowerCase()]:['brand','size','fits','status'])if(prev?.[k])o[k]=prev[k]}
+  if(!text.replace(/[\s,.;:!?]/g,''))return o;
+  const own=s.name&&s.name!==s.auto,kind=own||!s.name?'':s.name.replace(new RegExp('^'+rx(s.color||'')+' ','i'),'').toLowerCase(),see=s.raw?null:{types:[s.category],color:s.color,kind},keep=draft,ask=t=>{draft={text:t,type:'',see};return facts(draft)};
+  let r,plain;try{plain=see?ask('').name:'';r=ask(text)}finally{draft=keep}
+  if(!see&&!r.named){const w=loose(r);r.name=w&&w[0].toUpperCase()+w.slice(1)}
+  if(r.named&&s.color&&r.color===s.color.toLowerCase()&&!r.name.toLowerCase().includes(r.color))r.name=s.color[0].toUpperCase()+s.color.slice(1)+' '+(/^[A-Z][a-z' -]/.test(r.name)?r.name[0].toLowerCase()+r.name.slice(1):r.name);
+  if(r.name&&(r.named||!own&&r.name!==plain))o.name=r.name;
+  if(r.told&&r.category!==s.category)o.category=o.picked=r.category;
+  for(const k of['color','brand','size','fits','status','way','n'])if(r[k])o[k]=r[k];if(r.worn)o.worn=true;return o}
+function tell(){
+  const t=talk,box=$('tell');if(!t||!box)return;clearTimeout(t.t);const parts=box.value.split(NEXT),n=t.ids.length;t.at=Math.min(t.from+parts.length-1,n);
+  for(let i=t.from;i<n;i++){const id=t.ids[i],p=parts[i-t.from],x=items.get(id);if(!x||p===undefined&&!t.snap.has(id))continue;if(!t.snap.has(id))t.snap.set(id,{...x});
+    const s=t.snap.get(id),o=told(s,p||'',items.get(t.ids[i-1])),y={};for(const k of TOLD)y[k]=k in o?o[k]:s[k];if(TOLD.some(k=>(x[k]||'')!==(y[k]||'')))change(id,y)}
+  showTalk()}
+function telling(){
+  const t=talk,box=$('tell');box.scrollTop=box.scrollHeight;if(t.eaten.length>2&&Date.now()-t.when<700&&box.value.toLowerCase().startsWith(t.eaten)){box.value=box.value.slice(t.eaten.length).replace(/^[\s,.;]+/,'')} // dictation put the last piece's words back
+  clearTimeout(t.t);t.t=setTimeout(tell,box.value.split(NEXT).length-1+t.from!==t.at?60:400)}
+function talkStep(by){
+  const t=talk;if(!t)return;tell();if(by>0&&t.at>=t.ids.length)return $('sheet').close();const box=$('tell');t.eaten=box.value.trim().toLowerCase();t.when=Date.now();box.value='';t.snap.clear();t.at=t.from=Math.max(0,Math.min(t.ids.length,t.at+by));if(t.at>=t.ids.length)t.on=false;rec?.abort?.();showTalk();box.focus()}
+// The photo has just been looked at: put what was said on top of what it shows.
+function looked(id){
+  const t=talk;for(const m of[t.snap,t.was]){const s=m.get(id),x=items.get(id);if(!s?.raw||!x)continue;const y={...x};for(const k of TOLD)y[k]=s[k];m.set(id,{...y,...named(y)})}
+  if(t.snap.has(id))tell();else showTalk()}
+function endTalk(){
+  tell();const t=talk;clearTimeout(t.t);talk=null;const l=[...t.was.values()].filter(s=>{const x=items.get(s.id);return x&&TOLD.some(k=>(x[k]||'')!==(s[k]||''))&&(!s.raw||x.brand||x.size||x.fits||x.status)});
+  if(l.length)toast(`Details added to ${l.length} ${l.length===1?'piece':'pieces'}`,()=>{for(const s of l){const x=items.get(s.id);if(!x)continue;const y={};for(const k of TOLD)y[k]=s[k];change(s.id,s.raw&&!x.raw?{...y,...named({...x,...y})}:y)}draw();toast('Put back as it was')},12000)}
 function goPage(){
   const l=here().filter(x=>x.status==='go'),d=all().filter(x=>x.gone);
   if(!l.length&&!d.length)return`<div class="empty">${rail}<h2>Nothing to let go yet</h2><p>When you choose “Let go” on something, it waits here until it has left the house.</p></div>`;
@@ -782,7 +832,7 @@ function goPage(){
 const STEP_ART=['<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/>','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>','<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>'];
 function guide(){
   const steps=[['Take a photo','Tap + and lay one piece flat on a plain floor or bed, in daylight. The app clears away the background and works out the type and color.'],['Say the brand and size',(micOK?'Tap the mic and say':'Tap the box, then the mic on your keyboard, and say')+' “Old Navy, size 32 30.” Those are the things a photo can’t show. If the type or color is off, one tap fixes it.'],['Find it any time','Every piece is in your Wardrobe with its photo and size. Search by name, brand, color or place.']];
-  const extras=[['Many at once','Take one photo of each piece in your Camera app. Then tap +, Add many photos at once, and pick them all.'],['Where it is kept','Type a place, like Top drawer, when you add a piece. Search for that place later to see everything in it.'],['Let go','Tap Sort on new pieces to choose Keep, Maybe or Let go. The Let go tab holds them until they have left the house.'],['Laundry day','Tap what is in the wash. After a few loads, choose “Not worn lately” in your Wardrobe to see what you never wear.'],...(photoAI?[['A whole pile','Take one photo of several things and Claude lists them for you.']]:[])];
+  const extras=[['Many at once','Take one photo of each piece in your Camera app. Then tap +, Add many photos at once, and pick them all. Tap Say the details to talk through the brands and sizes.'],['Where it is kept','Type a place, like Top drawer, when you add a piece. Search for that place later to see everything in it.'],['Let go','Tap Sort on new pieces to choose Keep, Maybe or Let go. The Let go tab holds them until they have left the house.'],['Laundry day','Tap what is in the wash. After a few loads, choose “Not worn lately” in your Wardrobe to see what you never wear.'],...(photoAI?[['A whole pile','Take one photo of several things and Claude lists them for you.']]:[])];
   sheet(head('How it works')+`<ol class="steps">${steps.map(([t,d],i)=>`<li><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${STEP_ART[i]}</svg><div><b>${i+1}. ${t}</b><p>${d}</p></div></li>`).join('')}</ol><div class="seg"><button data-a="tipsPhoto">Photo tips</button><button data-a="tipsFold">How to fold</button></div><details class="extras"><summary>Extras, only if you want them</summary>${extras.map(([t,d])=>`<p><b>${t}.</b> ${d}</p>`).join('')}</details>${items.size?'<button class="main" data-a="guided">Got it</button>':'<button class="main" data-a="firstPiece">Add your first piece</button>'}`)}
 /* ---------- Tips ---------- How to take a good photo and how to fold each type. They open on top of whatever is open, so nothing typed is lost. */
 const SHAPE={ // line drawings on a 60 by 60 square
@@ -885,11 +935,11 @@ function keepDraft(){
   spot=$('spot').value.trim();spot=spot&&spot[0].toUpperCase()+spot.slice(1);const x={...fromRun(),place:spot,id:uid(),made:Date.now(),name:r.name||[r.color,r.category&&label(r.category)].filter(Boolean).join(' ')||'Unnamed piece',n:many(draft),category:r.category||'Other',brand:r.brand,color:r.color,size:r.size,fits:r.fits,status:r.status,way:r.way||'donate',worn:r.worn,notes:'',gone:false,photo:draft.photo,...(draft.bd?{tidied:2,bd:draft.bd,cut:draft.cut||pack(draft.layer)}:{tidied:draft.layer?-1:0})};
   draft.saved=x.id;draft.was=[x.name,x.category,x.color].join('|');save(x);if(run)run.n++;draft=null;cleared='';forget();return x}
 function listen(){
-  if(rec){rec.stop();return}
-  const box=$('said'),base=box.value.trim();let r;try{r=rec=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;r.continuous=false;
-  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;if($('said')!==box)return;box.value=(base?base+', ':'')+t.trim();e.results[e.results.length-1].isFinal?heard():typing()};
-  r.onerror=e=>{if(!$('how'))return;if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){micOK=false;$('mic')?.remove();$('how').textContent='The mic button is not available here. '+how()}else if(e.error==='no-speech')$('how').textContent='Nothing was heard. Tap the mic and try again.';else if(e.error==='network')$('how').textContent='Speech needs a connection. '+'You can type it instead.'};
-  r.onend=()=>{rec=null;$('mic')?.classList.remove('on');$('mic')?.setAttribute('aria-label','Speak')};
+  if(rec){if(talk)talk.on=false;rec.stop();return}
+  const box=$('tell')||$('said'),T=talk;let ok=true;if(T)T.on=true;const base=box.value.trim();let r;try{r=rec=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;r.continuous=false;
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;if(($('tell')||$('said'))!==box||rec!==r)return;box.value=(base?base+(T?' ':', '):'')+t.trim();if(T)return telling();e.results[e.results.length-1].isFinal?heard():typing()};
+  r.onerror=e=>{if(e.error!=='aborted')ok=false;if(!$('how'))return;if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){micOK=false;$('mic')?.remove();$('how').textContent='The mic button is not available here. '+how()}else if(e.error==='no-speech')$('how').textContent='Nothing was heard. Tap the mic and try again.';else if(e.error==='network')$('how').textContent='Speech needs a connection. '+'You can type it instead.'};
+  r.onend=()=>{rec=null;if(T&&T===talk&&T.on&&ok)return listen();if(T)T.on=false;$('mic')?.classList.remove('on');$('mic')?.setAttribute('aria-label','Speak')};
   r.start();$('mic').classList.add('on');$('mic').setAttribute('aria-label','Stop listening')}catch{rec=null;micOK=false;$('mic')?.remove();$('how').textContent=how()}}
 function pileSheet(msg){if(draft&&$('said'))stash(false);draft=null;shots=[];sheet(head('Add a pile')+tabs(2)+`${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}<p>Lay out 5 to 10 things so each one shows. Claude lists them for you, using your own Claude plan. Up to 4 photos at a time.</p><button class="snap" data-a="photo">${cameraIcon}<span>Take or choose photos</span></button>`)}
 async function gotPhotos(files){
@@ -1063,7 +1113,7 @@ function setPage(){
 for(const box of[$('sheet'),$('tips')]){let y0=null;box.addEventListener('pointerdown',e=>{if(e.target.closest('.top')&&!e.target.closest('button')){y0=e.clientY;box.setPointerCapture(e.pointerId)}});
   box.addEventListener('pointermove',e=>{if(y0!==null)box.style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`});
   const up=e=>{if(y0===null)return;const far=e.clientY-y0;y0=null;box.style.transform='';if(e.type==='pointerup'&&far>110&&!(box.id==='sheet'&&draft&&(draft.text||draft.photo)))box.close()};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
-$('sheet').addEventListener('close',()=>{ctl?.abort();ctl=null;rec?.abort?.();shots=[];if(begun(draft)&&$('said')){stash(false);toast('Your unfinished piece is kept. Tap + to finish it.')}clearTimeout(hush);hush=0;cleared='';draft=null;run=null;spot='';const x=items.get(cur);cur=null;if(x&&!x.name&&!x.photo&&!x.brand&&!x.notes)drop(x.id);draw()});
+$('sheet').addEventListener('close',()=>{if(talk)endTalk();ctl?.abort();ctl=null;rec?.abort?.();shots=[];if(begun(draft)&&$('said')){stash(false);toast('Your unfinished piece is kept. Tap + to finish it.')}clearTimeout(hush);hush=0;cleared='';draft=null;run=null;spot='';const x=items.get(cur);cur=null;if(x&&!x.name&&!x.photo&&!x.brand&&!x.notes)drop(x.id);draw()});
 function toast(t,undo,ms=7000){clearTimeout(tt);const b=$('toast');b.hidden=false;b.innerHTML=`<span>${esc(t)}</span>`;if(undo){const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{b.hidden=true;undo()};b.append(u)}tt=setTimeout(()=>b.hidden=true,ms)}
 function change(id,p){const x=items.get(id);if(x)save({...x,...p})}
 
@@ -1074,7 +1124,7 @@ const acts={
   // A second step. The safe button sits where the last one was, so tapping twice by accident keeps everything.
   freshSure(){const n=all().length;sheet(head('Are you sure?')+`<p>${n===1?'Your 1 piece and its photo':`All ${n} pieces and their photos`} will be removed.${window.claude||settings.backed?'':' You have not made a backup yet.'}</p><button class="danger2" data-a="freshNow">${n===1?'Yes, remove it':`Yes, remove all ${n}`}</button><button class="main" data-a="close">No, keep my clothes</button>`)},
   freshNow(){const old=all();for(const x of old)drop(x.id);forget();cats.clear();show='all';q='';view='closet';$('sheet').close();toast(old.length===1?'Removed 1 piece':`Removed ${old.length} pieces`,()=>{for(const x of old){items.set(x.id,x);write(x.id,x)}draw();toast('Everything is back');work()},20000)},
-  startOver(){stash();const v=saved('draft')||'';forget();cleared=v;addSheet()},startBack(){if(cleared)remember('draft',cleared);cleared='';addSheet()},tipsPhoto:()=>tips('photo'),tipsFold:()=>tips('fold',items.get(cur)?.category),tipsDone:()=>$('tips').close(),guided(){saveSettings({guided:true});$('sheet').open?$('sheet').close():draw()},firstPiece(){saveSettings({guided:true});addSheet()},toLaundry(){$('sheet').close();go('laundry')},pile:()=>pileSheet(),close:()=>$('sheet').close(),photo:()=>$('cam').click(),onephoto:()=>$('one').click(),many:()=>$('many').click(),fillAll,check:()=>go('batch'),batchDone(){const l=unchecked();for(const x of l)change(x.id,{check:0});if(view==='batch')go('closet');else draw();toast(`${l.length} ${l.length===1?'piece':'pieces'} checked`,()=>{for(const x of l)change(x.id,{check:1});draw()})},restore:()=>$('restore').click(),mic:listen,
+  startOver(){stash();const v=saved('draft')||'';forget();cleared=v;addSheet()},startBack(){if(cleared)remember('draft',cleared);cleared='';addSheet()},tipsPhoto:()=>tips('photo'),tipsFold:()=>tips('fold',items.get(cur)?.category),tipsDone:()=>$('tips').close(),guided(){saveSettings({guided:true});$('sheet').open?$('sheet').close():draw()},firstPiece(){saveSettings({guided:true});addSheet()},toLaundry(){$('sheet').close();go('laundry')},pile:()=>pileSheet(),close:()=>$('sheet').close(),photo:()=>$('cam').click(),onephoto:()=>$('one').click(),many:()=>$('many').click(),fillAll,talk:talkSheet,talkBack:()=>talkStep(-1),talkNext:()=>talkStep(1),check:()=>go('batch'),batchDone(){const l=unchecked();for(const x of l)change(x.id,{check:0});if(view==='batch')go('closet');else draw();toast(`${l.length} ${l.length===1?'piece':'pieces'} checked`,()=>{for(const x of l)change(x.id,{check:1});draw()})},restore:()=>$('restore').click(),mic:listen,
   same(){const x=all().at(-1);if(x){$('said').value=line(x);heard()}},tag:()=>$('tag').click(),finish:endRun,washNew:()=>startRun({kind:'laundry'}),
   save(){const x=keepDraft();if(run)return endRun();$('sheet').close();toast('Saved '+x.name,()=>{drop(x.id);draw()})},
   saveNext(){const x=keepDraft();addSheet();$('got').innerHTML=`<span><i style="display:block;font-style:normal">Saved: <b>${esc(x.name)}</b></i></span>`;$('one').click()},
@@ -1101,6 +1151,7 @@ document.addEventListener('click',e=>{
   if(d.v)return go(d.v);
   if(d.end){$('sheet').close();return go(d.end)}
   if(d.put){const t=$('said');t.value=t.value.trim().replace(/[,.]$/,'')+', '+d.put;return heard()}
+  if(d.tput){const t=$('tell');t.value=t.value.trim()+(t.value.trim()&&!NEXT.test(t.value.slice(-6))?', ':' ')+d.tput;t.value=t.value.trim();tell();return t.focus()}
   if(d.worn){const x=items.get(d.worn),on=x.seen!==day();change(x.id,on?{seenBefore:x.seen||'',seen:day(),wears:(x.wears||0)+1}:{seen:x.seenBefore||'',wears:Math.max(0,(x.wears||1)-1)});b.setAttribute('aria-pressed',on);return}
   if(d.opt){saveSettings({[d.opt]:d.val});sfx();return draw()}
   if(d.cat){if(d.cat==='All')cats.clear();else if(!cats.delete(d.cat))cats.add(d.cat);return stay()}
@@ -1123,7 +1174,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='hue'){draft.color=t.value.toLowerCase();return heard()}
   if(t.id==='type'){draft.type=t.value;$('typebox').innerHTML='';return heard()}
   if(t.id==='tname'){$('terr').hidden=true;if(!artSet)setArt(guessArt(t.value));return}
-  if(t.id==='said')typing();if(t.id==='spot'&&draft)soon();
+  if(t.id==='said')typing();if(t.id==='tell'&&talk)telling();if(t.id==='spot'&&draft)soon();
   if(t.id==='q'){q=t.value;tiles()}
   if(t.dataset.f){const id=cur||t.closest('.sort,.chk')?.dataset.id;clearTimeout(t.w);const v=t.value;const x=items.get(id);if(!x)return;items.set(id,{...x,[t.dataset.f]:v});if(cur)sums();t.w=setTimeout(()=>{const y=items.get(id);if(y)save(y)},500)}});
 document.addEventListener('change',e=>{const t=e.target;
