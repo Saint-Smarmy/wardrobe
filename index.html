@@ -88,7 +88,6 @@ button{-webkit-tap-highlight-color:transparent}@media(prefers-reduced-motion:no-
 .tile small{font-size:14px;color:var(--soft)}
 .tag{position:absolute;left:8px;top:8px;background:var(--bg);color:var(--ink);border-radius:var(--pill);padding:3px 10px;font-size:13.5px;font-weight:700}
 .tag.keep{color:var(--keep)}.sheetbtn{margin-top:26px;text-align:center}.tag.go{background:var(--go);color:var(--bg)}
-.hello{position:relative;margin-bottom:18px}.hello>button:first-child{width:100%;display:grid;gap:10px;justify-items:start;text-align:left;padding:22px 20px;border:0;border-radius:min(max(var(--r),6px),22px);background:var(--hi,var(--act));color:var(--hiink,var(--acton));font-weight:400}.hello b{font:var(--dst) var(--dw) calc(31px*var(--up))/1.05 var(--disp);font-stretch:var(--dws);letter-spacing:var(--track)}.hello span{font-size:18px;line-height:1.4;max-width:32em}.hello em{font-style:normal;font-weight:700;font-size:17px;background:var(--hb,var(--bg));color:var(--hbink,var(--ink));padding:12px 20px;border-radius:min(var(--pill),99px);margin-top:4px}.hello .trio{display:flex;gap:14px}.trio svg.i{width:34px;height:34px;stroke-width:1.6}.hello .hide{position:absolute;top:8px;right:8px;width:44px;min-height:44px;padding:0;display:grid;place-content:center;border:0;background:none;color:var(--hiink,var(--acton))}
 [data-look=everyday]{--hi:light-dark(#22344f,#1c242c);--hiink:light-dark(#fff,#e9eef2);--hb:light-dark(#dce0e0,#e9eef2);--hbink:light-dark(#1b2430,#12171d)}[data-look=afterdark]{--hi:var(--raise);--hiink:var(--ink);--hb:var(--act);--hbink:var(--acton)}
 .first{max-width:520px;margin:2vh auto;display:grid;gap:12px;text-align:center}.first>p{color:var(--soft);font-size:17px}.first .hello{margin:8px 0 4px}.first>button{justify-self:center}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:18px}.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px}.steps svg.i{width:48px;height:48px;padding:11px;border-radius:min(max(var(--r),4px),14px);background:var(--raise);color:var(--act)}.steps b{font-size:18px}.steps p,.extras p{color:var(--soft);line-height:1.4;margin-top:3px}.extras summary{cursor:pointer;font-weight:600;padding:12px 0}.extras p{margin:0 0 10px}.extras b{color:var(--ink)}
@@ -214,6 +213,11 @@ dialog{border-radius:16px 16px 0 0;padding-top:20px}dialog::before{content:"";po
 .line{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.line li{display:grid;justify-items:center;align-content:start;text-align:center}.line svg{width:130px}.line b{display:block;font-size:15px}
 #tips .top{position:sticky;top:-22px;z-index:2;background:var(--bg);padding:16px 0 8px;margin:-14px 0 -8px}.care{display:grid}.care details{border-top:1px solid var(--line);scroll-margin-top:66px}.care details:last-child{border-bottom:1px solid var(--line)}.care summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:26px minmax(0,1fr) auto 12px;gap:12px;align-items:center;min-height:52px}.care summary::-webkit-details-marker{display:none}.care summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg) translate(-2px,-2px)}.care [open]>summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
 .care summary svg.i{width:26px;height:26px}.care summary span{font-size:15px}.care h4{margin:4px 0 8px;font-size:15px}.care .figs{margin-bottom:12px}.care details>p{margin:0 0 16px;font-size:15.5px;line-height:1.4}
+.kept{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--raise);border-radius:min(var(--r),14px);padding:2px 8px 2px 14px}.kept .link{flex:none}
+#sheet:has(.savebar){padding-bottom:0;scroll-padding-bottom:96px}#body:has(.savebar),#tipbody{display:flex;flex-direction:column}#body:has(.savebar)>.tip{align-self:center}
+.savebar{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:0 -16px;padding:10px 16px max(14px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+#tips{padding-top:0}#tips .top{top:0;padding:20px 0 8px;margin:0 0 -8px}
+.first .link{text-decoration:underline}.first{gap:14px;margin-top:5vh}.first .main{min-height:54px;padding-inline:28px;font-size:18px;margin:8px 0 14px}.first>.hello{justify-self:stretch;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;border:0;background:var(--raise);border-radius:min(max(var(--r),6px),18px);padding:14px 16px;font-weight:400}.hello b{display:block;font-size:17px;font-weight:650}.hello small{display:block;font-size:15px;line-height:1.35;color:var(--soft);margin-top:2px}.hello .trio{display:grid;gap:5px;color:var(--act)}.hello .trio .i{width:21px;height:21px}
 </style></head><body>
 <div id="intro" aria-hidden="true"><canvas></canvas></div>
 <div id="app">
@@ -287,7 +291,7 @@ const drop=id=>{items.delete(id);return write(id,null)};
 function take(list){const m=new Map();for(const d of list)if(d.id==='settings'){settings=d;syncTypes();early();look()}else m.set(d.id,['Pants & shorts','Accessories','Activewear'].includes(d.category)?{...d,category:typeOf(d)}:d);
   for(const id of queue.keys()){if(items.has(id))m.set(id,items.get(id));else m.delete(id)}
   const same=m.size===items.size&&[...m].every(([k,v])=>JSON.stringify(items.get(k))===JSON.stringify(v));
-  items=m;if(!ready||!same){ready=true;if(!$('page').contains(document.activeElement)||!/INPUT|SELECT/.test(document.activeElement.tagName))draw()}}
+  items=m;if(!ready)setTimeout(resume);if(!ready||!same){ready=true;if(!$('page').contains(document.activeElement)||!/INPUT|SELECT/.test(document.activeElement.tagName))draw()}}
 function note(t){$('note').hidden=!t;$('notetext').textContent=t||''}
 async function cloud(){
   const [db,user]=await within(Promise.all([claude.use('db'),claude.use('user')]),20000)||[];
@@ -554,7 +558,7 @@ function draw(){
   const to=back();$('brand').innerHTML=NAME[view]?(to?'<svg class="i back" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>':'')+`<h1>${NAME[view]}</h1>`:LOGO;$('brand').setAttribute('aria-label',to?`Back to ${NAME[to]||'Wardrobe'}`:'Wardrobe, go to the start');$('more').hidden=$('help').hidden=inSet(view);
   const g=here().filter(x=>x.status==='go').length;
   $('n-letgo').querySelector('b').textContent=g||'';
-  for(const b of document.querySelectorAll('nav [data-v]'))b.dataset.v===(view==='letgo'||inSet(view)&&cameFrom==='letgo'?'letgo':'closet')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  for(const b of document.querySelectorAll('nav [data-v]'))b.dataset.v===(inSet(view)?'':view==='letgo'?'letgo':'closet')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   $('page').innerHTML=view==='laundry'?laundryPage():inSet(view)?setPage():view==='sort'?sortPage():view==='letgo'?goPage():closetPage();
   if(view==='closet')tiles()}
 // Draw again without losing the place on the page or in the filter row.
@@ -772,8 +776,8 @@ function startRun(o){run={...o,n:0};addSheet()}
 function endRun(){const x=run;run=null;if(!x)return $('sheet').close();
   if(!x.n){$('sheet').close();return}
   sheet(`<h2>${x.n} ${x.n===1?'piece':'pieces'} logged</h2><p>This load is done. You now have ${here().length} in your wardrobe.</p><div class="seg">${todo().length?`<button data-end="sort">Sort ${todo().length}</button>`:''}<button class="main" data-end="closet">Done</button></div>`)}
-// The big welcome card. It stays at the top until the person says "Got it" or hides it.
-const welcome=hide=>`<div class="hello"><button data-a="guide"><span class="trio" aria-hidden="true">${STEP_ART.map(p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`).join('')}</span><b>How it works</b><span>Take a photo, say the brand and size, and find it any time. Tap here and we’ll walk you through it.</span><em>Show me how</em></button>${hide?'<button class="hide" data-a="guided" aria-label="Hide this card"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':''}</div>`;
+// Shown on the empty first screen only. After the first piece, the ? at the top has it.
+const welcome=()=>`<button class="hello" data-a="guide"><span class="trio" aria-hidden="true">${STEP_ART.map(p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`).join('')}</span><span><b>How it works</b><small>Take a photo, say the brand and size, find it any time.</small></span><i class="go-on"></i></button>`;
 // One quiet strip under the count: a backup reminder when one is due, otherwise photos still waiting for the backdrop.
 const DAY=864e5;
 const fresh=()=>all().filter(x=>(x.ed||x.made||0)>(settings.backed||0));
@@ -784,15 +788,15 @@ function backupDue(){ // only where clothes live on this device alone
   return n>=25||Date.now()-settings.backed>30*DAY?n:0}
 const banner=(a,art,t,d,x,l)=>`<div class="strip"><button data-a="${a}">${art}<span><b>${t}</b><small>${d}</small></span></button><button class="x" data-a="${x}" aria-label="${l}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
 function nudge(){
-  if(PLACE&&PLACE!=='inapp'&&!settings.homeSkip)return banner('home','<img alt="" style="height:52px" src="icon-180.png">','Put Wardrobe on your phone',IOS?'It opens like an app, and Safari can clear clothes left here unused.':'It opens like any other app.','homeSkip','Hide this');
+  if(PLACE&&PLACE!=='inapp'&&!settings.homeSkip)return banner('home','<img alt="" style="height:52px" src="icon-180.png">','Put Wardrobe on your phone',IOS?'Safari may clear clothes kept only here.':'It opens like any other app.','homeSkip','Hide this');
   const n=backupDue();if(n)return banner('backup',GL.up,'Back up your wardrobe',`${n} ${n===1?'piece is':'pieces are'} saved only on this device.`,'backLater','Remind me next week');
   const l=here().filter(x=>plain(x)&&!(x.tidied<0)&&(x.made||0)>(settings.linenSkip||0));if(!l.length)return'';
   return banner('linen',`<img alt="" src="${esc(l.at(-1).photo)}">`,'Add a backdrop',`${l.length} ${l.length===1?'photo is':'photos are'} ready. Pick linen, oak and more.`,'linenSkip','Hide this')}
 function closetPage(){
-  if(!items.size)return`<div class="first"><h2>Welcome to Wardrobe</h2><p>Know what clothes you own, what size they are, and where to find them.</p>${welcome(false)}<button data-a="add">Add your first piece</button>${window.claude?'':'<button class="link" data-a="restore">Have a backup? Restore it</button>'}</div>`;
+  if(!items.size)return`<div class="first"><h2>Know what clothes you own</h2><p>See what you have, what size it is, and where it is kept.</p><button class="main" data-a="add">Add your first piece</button>${welcome()}${window.claude?'':'<button class="link" data-a="restore">Have a backup? Restore it</button>'}</div>`;
   const h=here(),cs=CATS.filter(c=>h.some(x=>x.category===c));for(const c of cats)if(!cs.includes(c))cats.delete(c);const seen=cats.size?h.filter(x=>cats.has(x.category)):h;
   const n=todo().length;
-  return`${settings.guided?'':welcome(true)}<section class="hero"><p><b class="num">${total(seen)}</b> ${cats.size?`of ${total(h)} pieces`:total(h)===1?'piece':'pieces'}</p>${n?`<button data-v="sort">Sort ${n} new</button>`:''}</section>${nudge()}
+  return`<section class="hero"><p><b class="num">${total(seen)}</b> ${cats.size?`of ${total(h)} pieces`:total(h)===1?'piece':'pieces'}</p>${n?`<button data-v="sort">Sort ${n} new</button>`:''}</section>${nudge()}
 <div class="tools"><div class="find"><svg class="i" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search your wardrobe" value="${esc(q)}"></div><select id="show" aria-label="Show">${[['all','Everything'],['keep','Keeping'],['maybe','Maybe'],['go','Letting go'],['','Not sorted'],['nofit',"Doesn't fit"],...(h.some(x=>x.seen)?[['unseen','Not worn lately']]:[])].map(([v,l])=>`<option value="${v}"${v===show?' selected':''}>${l}</option>`).join('')}</select></div><div class="chips" role="group" aria-label="Show these types. Pick as many as you like.">${['All',...cs].map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c==='All'?!cats.size:cats.has(c)}">${typeIcon(artOf(c))}<span>${esc(label(c))}</span><small>${total(c==='All'?h:h.filter(x=>x.category===c))}</small></button>`).join('')}<button class="newchip" data-a="types">${typeIcon('M4 20l1-4.500L16 4.500 19.500 8 8.500 19zM13.500 7l3.500 3.500')}<span>Add or rename</span></button></div>${cats.size?`<div class="showing" role="status"><span>Showing ${cats.size===1?'only '+esc(label([...cats][0])):cats.size+' types'}</span><button data-cat="All">Show all</button></div>`:''}<div class="grid" id="grid"></div>`}
 function tiles(){const g=$('grid');if(!g)return;const w=q.toLowerCase().split(/\s+/).filter(Boolean);
   const l=here().filter(x=>(!cats.size||cats.has(x.category))&&(show==='all'||(show==='nofit'?x.fits==='no':show==='unseen'?!x.seen||(Date.now()-new Date(x.seen+'T12:00'))/864e5>60:(x.status||'')===show))&&w.every(k=>[x.name,x.brand,x.color,x.size,x.notes,label(x.category||''),x.place].join(' ').toLowerCase().includes(k)));
@@ -819,7 +823,7 @@ function goPage(){
   const li=x=>`<li class="${x.gone?'done':''}">${pic(x)}<div><b>${esc(x.name)}</b>${sub(x)?`<div class="soft">${sub(x)}</div>`:''}${x.gone?'':`<select id="w-${esc(x.id)}" data-way="${esc(x.id)}" aria-label="How to let go of ${esc(x.name)}">${Object.entries(WAYS).map(([k,v])=>`<option value="${k}"${k===(x.way||'donate')?' selected':''}>${v}</option>`).join('')}</select>`}</div><button data-gone="${esc(x.id)}">${x.gone?'Undo':"It's gone"}</button></li>`;
   const help={donate:`<a href="${maps('clothing donation')}" target="_blank" rel="noopener">Donation places on the map</a>. Wash first and tie shoes together.`,sell:`<a href="${maps('clothing consignment resale store')}" target="_blank" rel="noopener">Resale shops on the map</a>. Clean items from known brands do best.`,recycle:`<a href="${maps('textile recycling drop off')}" target="_blank" rel="noopener">Textile recycling on the map</a>. For things too worn to give away.`};
   return ''+
-  Object.keys(WAYS).map(k=>{const m=l.filter(x=>(x.way||'donate')===k);return m.length?`<h3>${WAYS[k]} (${m.length})</h3><p class="soft">${help[k]}</p><ul class="list">${m.map(li).join('')}</ul>`:''}).join('')+(d.length?`<h3>Gone for good (${d.length})</h3><ul class="list">${d.map(li).join('')}</ul>`:'')+`<div class="row" style="margin-top:8px"><label style="width:150px">Your zip code<input id="zip" inputmode="numeric" maxlength="10" value="${esc(settings.zip)}"></label><p class="soft" style="flex:1 1 200px">Used only for the map links below.</p></div>`}
+  Object.keys(WAYS).map(k=>{const m=l.filter(x=>(x.way||'donate')===k);return m.length?`<h3>${WAYS[k]} (${m.length})</h3><p class="soft">${help[k]}</p><ul class="list">${m.map(li).join('')}</ul>`:''}).join('')+(d.length?`<h3>Gone for good (${d.length})</h3><ul class="list">${d.map(li).join('')}</ul>`:'')+`<div class="row" style="margin-top:8px"><label style="width:150px">Your zip code<input id="zip" inputmode="numeric" maxlength="10" value="${esc(settings.zip)}"></label><p class="soft" style="flex:1 1 200px">Used only for the map links above.</p></div>`}
 
 /* ---------- Sheets ---------- */
 const STEP_ART=['<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/>','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>','<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>'];
@@ -870,17 +874,34 @@ let micOK=!!SR;
 const tabs=m=>photoAI?`<div class="seg" role="group" aria-label="How to add"><button data-a="add" aria-pressed="${m===1}">One piece</button><button data-a="pile" aria-pressed="${m===2}">A whole pile</button></div>`:'';
 const how=()=>micOK?'Tap the mic and say it.':'Tap the box, then the mic on your keyboard, and say it. Typing works too.';
 let spot='',hush=0;
+/* A piece that is not saved yet is kept on this device, so closing the sheet, a reload or a phone call costs nothing. */
+const begun=d=>!!(d&&((d.text||'').trim()||d.photo||d.tag)),left=()=>{try{return JSON.parse(saved('draft')||'null')}catch{return null}},forget=()=>{clearTimeout(soonT);try{localStorage.removeItem('wrdrb-draft')}catch{}};
+let soonT=0,cleared='';const soon=()=>{clearTimeout(soonT);soonT=setTimeout(stash,300)};
+function stash(open=true){
+  clearTimeout(soonT);const d=draft;if(!d)return;if(!begun(d))return forget();
+  const v={at:Date.now(),open,text:d.text,type:d.type,color:d.color,fits:d.fits,status:d.status,n:d.n,said:d.said,tag:d.tag,spot:$('spot')?.value||'',raw:d.raw||'',bd:d.bd||'',cut:d.cut||(d.layer?d.cut=pack(d.layer):''),see:d.see||null};
+  try{localStorage.setItem('wrdrb-draft',JSON.stringify(v))}catch{try{localStorage.setItem('wrdrb-draft',JSON.stringify({...v,raw:'',cut:'',bd:'',see:null}))}catch{}}}
+async function bringBack(v){
+  const d=draft;Object.assign(d,{text:v.text||'',type:v.type,color:v.color,fits:v.fits,status:v.status,n:v.n,said:v.said,tag:v.tag,see:v.see});
+  const pic=u=>/^data:image\/jpeg;base64,/.test(u||'')?u:'';$('said').value=d.text;$('spot').value=v.spot||'';$('count').innerHTML=stepper(many(d),'');heard();
+  if(pic(v.raw)){d.raw=d.photo=v.raw;snap(d);
+    if(pic(v.cut)){d.cut=v.cut;try{const l=await unpack(v.cut);if(d!==draft)return;d.layer=l;d.bd=BACKS[v.bd]?v.bd:'';if(d.bd)d.photo=merge(l,d.bd);snap(d);shotBar(d)}catch{}}
+    if(!d.see||!d.layer){const i=new Image();i.src=v.raw;try{await i.decode()}catch{return}if(d!==draft)return;heard();return develop(d,paint(i,0,0,i.naturalWidth,i.naturalHeight,1500),v.raw)}}
+  if(d===draft)heard()}
+// The page was closed or reloaded in the middle of adding, for example while the camera was open: go straight back to it.
+function resume(){if($('intro'))return setTimeout(resume,250);const v=left();if(v?.open&&Date.now()-v.at<6*36e5&&!$('home')&&!$('sheet').open)addSheet()}
+addEventListener('pagehide',()=>{if(draft&&$('said'))stash()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&draft&&$('said'))stash()});
 const marks=(f,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-mark="${f}" data-val="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
 function addSheet(){
-  shots=[];draft={photo:'',text:''};tool().then(f=>f.learn()).catch(()=>{});const last=all().at(-1);
-  sheet(`<div class="top"><h2>${run?'Laundry day':'Add a piece'}</h2><button data-a="${run?'finish':'close'}">${run?(run.n?`Finish (${run.n})`:'Finish'):'Close'}</button></div>`+tabs(1)+`<button class="snap" id="snap" data-a="onephoto">${cameraIcon}<span>Take a photo</span><small>Lay it flat on a plain floor or bed, in daylight, with space around it.</small></button><button class="link tip" data-a="tipsPhoto">How to take a good photo</button><div class="shotbar" id="shotbar" role="status"></div>
+  const was=left();shots=[];draft={photo:'',text:''};tool().then(f=>f.learn()).catch(()=>{});const last=all().at(-1);
+  sheet(`<div class="top"><h2>${run?'Laundry day':'Add a piece'}</h2><button data-a="${run?'finish':'close'}">${run?(run.n?`Finish (${run.n})`:'Finish'):'Close'}</button></div>`+tabs(1)+(was?`<div class="kept"><span>Your unfinished piece is back.</span><button class="link" data-a="startOver">Start over</button></div>`:cleared?`<div class="kept"><span>Cleared.</span><button class="link" data-a="startBack">Undo</button></div>`:'')+`<button class="snap" id="snap" data-a="onephoto">${cameraIcon}<span>Take a photo</span><small>Lay it flat on a plain floor or bed, in daylight, with space around it.</small></button><button class="link tip" data-a="tipsPhoto">How to take a good photo</button><div class="shotbar" id="shotbar" role="status"></div>
 <div class="lab"><label for="said">Brand and size</label><p class="soft" id="how" style="font-weight:400">The photo fills in the type and color. ${how()} For example, “Old Navy, size 32 30.”${run?.kind==='laundry'?' It counts as Keep and fits, since you wear it.':''}</p><div class="say"><textarea id="said" rows="3" autocapitalize="sentences"></textarea>${micOK?`<button class="mic main" id="mic" data-a="mic" aria-label="Speak">${micIcon}</button>`:''}</div></div>
 <div class="ideas">${last?.name?`<button data-a="same">Same as last: ${esc(last.name)}</button>`:''}${photoAI?'<button data-a="tag">Read the tag</button>':''}</div>
 <div class="got" id="got" role="status"></div><div class="ideas" id="ideas"></div>
 <div class="lab own mark" role="group" aria-label="Does it fit?"><span>Does it fit?</span>${marks('fits',[['yes','Yes'],['no','No']])}</div><div class="lab own mark" role="group" aria-label="Keep it?"><span>Keep it?</span>${marks('status',[['keep','Keep'],['maybe','Maybe'],['go','Let go']])}</div>
 <div class="lab own"><span>Type</span><button class="pick" data-a="allTypes" aria-expanded="false"></button></div>${typePick('type','Other','hidden')}<div class="ideas" id="maybe"></div><div id="typebox"></div><div class="lab own" id="huerow" hidden><span>Color</span><select id="hue" aria-label="Color"></select></div>
 <div class="lab own"><span>How many do you own?</span><span id="count">${stepper(1,'')}</span></div>
-<label>Where is it kept? (optional)<input id="spot" maxlength="40" list="spots" autocomplete="off" placeholder="Top drawer" value="${esc(spot)}"></label><datalist id="spots">${[...new Set([...top(here(),'place',6),'Top drawer','Bottom drawer','Closet rail','Closet shelf','Shoe rack'])].map(p=>`<option value="${esc(p)}">`).join('')}</datalist><div class="seg"><button data-a="save" id="save" disabled>${run?'Save, finish':'Save'}</button><button class="main" data-a="saveNext" id="savenext" disabled>${run?'Save, next':'Save, add another'}</button></div>${run?'':'<button class="link" data-a="toLaundry">Doing laundry? Use Laundry day</button>'}`)}
+<label>Where is it kept? (optional)<input id="spot" maxlength="40" list="spots" autocomplete="off" placeholder="Top drawer" value="${esc(spot)}"></label><datalist id="spots">${[...new Set([...top(here(),'place',6),'Top drawer','Bottom drawer','Closet rail','Closet shelf','Shoe rack'])].map(p=>`<option value="${esc(p)}">`).join('')}</datalist>${run?'':'<button class="link" data-a="toLaundry">Doing laundry? Use Laundry day</button>'}<div class="seg savebar"><button data-a="save" id="save" disabled>${run?'Save, finish':'Save'}</button><button class="main" data-a="saveNext" id="savenext" disabled>${run?'Save, next':'Save, add another'}</button></div>`);if(was)return bringBack(was)}
 const line=x=>[x.brand,x.name].filter(Boolean).join(' ')+(x.size?', size '+x.size:'');
 const top=(l,f,n)=>{const c={};for(const x of l)if(x[f])c[x[f]]=(c[x[f]]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n).map(e=>e[0])};
 const read=t=>{const r=hear(t,known()),own=[...mine(),...BUILTIN.filter(c=>settings.labels?.[c]).map(c=>({n:c,say:label(c)}))].find(o=>new RegExp('(?<![\\p{L}\\d])'+rx(o.say||o.n).replace(/s$/i,'')+'(?:e?s)?(?![\\p{L}\\d])','iu').test(t));if(own){r.category=own.n;r.named=true}r.told=!!r.category;if(draft?.type)r.category=draft.type;if(draft?.fits!=null)r.fits=draft.fits;if(draft?.status!=null)r.status=draft.status;if(run?.kind==='laundry'){r.fits=r.fits||'yes';r.status=r.status||(r.fits==='no'?'':'keep')}return r};
@@ -898,9 +919,9 @@ async function readTag(f){
     if(b||z){draft.tag={brand:b,size:z};heard()}}
   catch{if($('said')===box)h.textContent='The tag could not be read just now. Say the brand and size instead.'}}
 const known=()=>[...new Set(all().map(x=>x.brand).filter(b=>b&&b.length>2))];
-function typing(){draft.text=$('said').value;if(draft.text.trim())$('save').disabled=$('savenext').disabled=false;clearTimeout(hush);const d=draft;hush=setTimeout(()=>{hush=0;if(d===draft&&$('said'))heard()},700)}
+function typing(){draft.text=$('said').value;soon();if(draft.text.trim())$('save').disabled=$('savenext').disabled=false;clearTimeout(hush);const d=draft;hush=setTimeout(()=>{hush=0;if(d===draft&&$('said'))heard()},700)}
 function heard(){
-  clearTimeout(hush);hush=0;const t=$('said').value;draft.text=t;const r=facts(draft),tag=draft.tag,g=draft.see;if(r.n!==draft.said){draft.said=r.n;if(r.n){draft.n=many(r);$('count').innerHTML=stepper(draft.n,'')}}if(!$('typebox').firstChild)$('type').value=draft.type||r.category||'Other';nowType();const ok=!!(t.trim()||draft.photo||tag);$('ideas').innerHTML=ideas(r);
+  clearTimeout(hush);hush=0;const t=$('said').value;draft.text=t;soon();const r=facts(draft),tag=draft.tag,g=draft.see;if(r.n!==draft.said){draft.said=r.n;if(r.n){draft.n=many(r);$('count').innerHTML=stepper(draft.n,'')}}if(!$('typebox').firstChild)$('type').value=draft.type||r.category||'Other';nowType();const ok=!!(t.trim()||draft.photo||tag);$('ideas').innerHTML=ideas(r);
   const more=g&&r.guess?[...new Set([...(g.near||[]),...(OFTEN[r.category]||[])])].filter(c=>c!==r.category).slice(0,3):[];
   $('maybe').innerHTML=more.length?`<span class="soft">Not right?</span>`+more.map(c=>`<button data-ptype="${esc(c)}">${esc(label(c))}</button>`).join(''):'';
   $('huerow').hidden=!g;if(g){const c=(r.color||'')[0]?.toUpperCase()+(r.color||'').slice(1);$('hue').innerHTML=[...new Set([c,...COLORNAMES,'Multicolor'])].filter(Boolean).map(n=>`<option${n===c?' selected':''}>${esc(n)}</option>`).join('')}
@@ -908,8 +929,8 @@ function heard(){
   for(const b of document.querySelectorAll('[data-mark]'))b.setAttribute('aria-pressed',r[b.dataset.mark]===b.dataset.val);$('save').disabled=$('savenext').disabled=!ok}
 function keepDraft(){
   rec?.abort?.();if(hush)heard();const r=facts(draft);
-  spot=$('spot').value.trim();spot=spot&&spot[0].toUpperCase()+spot.slice(1);const x={...fromRun(),place:spot,id:uid(),made:Date.now(),name:r.name||[r.color,r.category&&label(r.category)].filter(Boolean).join(' ')||'Unnamed piece',n:many(draft),category:r.category||'Other',brand:r.brand,color:r.color,size:r.size,fits:r.fits,status:r.status,way:r.way||'donate',worn:r.worn,notes:'',gone:false,photo:draft.photo,...(draft.bd?{tidied:2,bd:draft.bd,cut:pack(draft.layer)}:{tidied:draft.layer?-1:0})};
-  draft.saved=x.id;draft.was=[x.name,x.category,x.color].join('|');save(x);if(run)run.n++;draft=null;return x}
+  spot=$('spot').value.trim();spot=spot&&spot[0].toUpperCase()+spot.slice(1);const x={...fromRun(),place:spot,id:uid(),made:Date.now(),name:r.name||[r.color,r.category&&label(r.category)].filter(Boolean).join(' ')||'Unnamed piece',n:many(draft),category:r.category||'Other',brand:r.brand,color:r.color,size:r.size,fits:r.fits,status:r.status,way:r.way||'donate',worn:r.worn,notes:'',gone:false,photo:draft.photo,...(draft.bd?{tidied:2,bd:draft.bd,cut:draft.cut||pack(draft.layer)}:{tidied:draft.layer?-1:0})};
+  draft.saved=x.id;draft.was=[x.name,x.category,x.color].join('|');save(x);if(run)run.n++;draft=null;cleared='';forget();return x}
 function listen(){
   if(rec){rec.stop();return}
   const box=$('said'),base=box.value.trim();let r;try{r=rec=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;r.continuous=false;
@@ -917,7 +938,7 @@ function listen(){
   r.onerror=e=>{if(!$('how'))return;if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){micOK=false;$('mic')?.remove();$('how').textContent='The mic button is not available here. '+how()}else if(e.error==='no-speech')$('how').textContent='Nothing was heard. Tap the mic and try again.';else if(e.error==='network')$('how').textContent='Speech needs a connection. '+'You can type it instead.'};
   r.onend=()=>{rec=null;$('mic')?.classList.remove('on');$('mic')?.setAttribute('aria-label','Speak')};
   r.start();$('mic').classList.add('on');$('mic').setAttribute('aria-label','Stop listening')}catch{rec=null;micOK=false;$('mic')?.remove();$('how').textContent=how()}}
-function pileSheet(msg){draft=null;shots=[];sheet(head('Add a pile')+tabs(2)+`${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}<p>Lay out 5 to 10 things so each one shows. Claude lists them for you, using your own Claude plan. Up to 4 photos at a time.</p><button class="snap" data-a="photo">${cameraIcon}<span>Take or choose photos</span></button>`)}
+function pileSheet(msg){if(draft&&$('said'))stash(false);draft=null;shots=[];sheet(head('Add a pile')+tabs(2)+`${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}<p>Lay out 5 to 10 things so each one shows. Claude lists them for you, using your own Claude plan. Up to 4 photos at a time.</p><button class="snap" data-a="photo">${cameraIcon}<span>Take or choose photos</span></button>`)}
 async function gotPhotos(files){
   if(!files.length)return;if(!photoAI){addSheet();return onePhoto(files[0])}
   sheet(head('Reading your photo')+'<div class="work"></div><p>Getting the picture ready…</p>');
@@ -928,7 +949,11 @@ async function onePhoto(f){
   const raw=crop(c);
   if(id){change(id,{photo:raw,tidied:0,bd:'',cut:''});if(cur===id)edit(id);return tidy(id,c)}
   if(!d||d!==draft)return;
-  d.photo=d.raw=raw;d.layer=null;d.bd='';snap(d);$('shotbar').innerHTML='<span class="soft">Looking at your photo…</span>';d.see=null;d.color='';heard();
+  d.photo=d.raw=raw;d.layer=null;d.cut=undefined;d.bd='';snap(d);$('shotbar').innerHTML='<span class="soft">Looking at your photo…</span>';d.see=null;d.color='';heard();
+  return develop(d,c,raw)}
+// Cuts the piece out and works out what it is, while the person goes on typing.
+async function develop(d,c,raw){
+  if(!d.layer)$('shotbar').innerHTML='<span class="soft">Looking at your photo…</span>';
   const job=d.job=(async()=>{let r;try{r=await studio(c)}catch{r={why:'error'}}return r})(),r=await job;
   if(d.job!==job)return;                       // a newer photo was taken meanwhile
   see(c,r).catch(()=>null).then(g=>{if(!g||d.job!==job)return;d.see=g;
@@ -937,7 +962,7 @@ async function onePhoto(f){
     const keep=draft;draft=d;const f=facts(d);draft=keep;change(x.id,{name:f.name||x.name,category:f.category||x.category,color:f.color,brand:x.brand||f.brand});if(!$('sheet').open)draw()});
   if(r.layer){d.layer=r.layer;d.bd=myBack();d.photo=merge(r.layer,d.bd)}
   if(d.saved){if(r.layer&&items.get(d.saved)?.photo===raw){change(d.saved,{photo:d.photo,tidied:2,bd:d.bd,cut:pack(d.layer)});if(!$('sheet').open)draw()}return} // saved before it finished
-  if(d!==draft)return;snap(d);r.layer?shotBar(d):$('shotbar').innerHTML=`<span class="soft">${r.why==='error'?'Kept your photo as it is.':'Kept your photo as it is. A plain background and more light help next time.'}</span>`}
+  if(d!==draft)return;soon();snap(d);r.layer?shotBar(d):$('shotbar').innerHTML=`<span class="soft">${r.why==='error'?'Kept your photo as it is.':'Kept your photo as it is. A plain background and more light help next time.'}</span>`}
 function snap(d){$('snap').innerHTML=`<img alt="Your photo, tap to change it" src="${d.photo}">`}
 function shotBar(d){const old=$('shotbar').querySelector('.backs')?.scrollLeft||0;$('shotbar').innerHTML=picks(d.bd,d.raw);$('shotbar').firstChild.scrollLeft=old}
 // Put a backdrop behind something already in the wardrobe. Gives 'done', 'kept' (no clear cut-out), 'error' or '' (the photo changed meanwhile).
@@ -1077,13 +1102,13 @@ function setPage(){
 for(const box of[$('sheet'),$('tips')]){let y0=null;box.addEventListener('pointerdown',e=>{if(e.target.closest('.top')&&!e.target.closest('button')){y0=e.clientY;box.setPointerCapture(e.pointerId)}});
   box.addEventListener('pointermove',e=>{if(y0!==null)box.style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`});
   const up=e=>{if(y0===null)return;const far=e.clientY-y0;y0=null;box.style.transform='';if(e.type==='pointerup'&&far>110&&!(box.id==='sheet'&&draft&&(draft.text||draft.photo)))box.close()};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
-$('sheet').addEventListener('close',()=>{ctl?.abort();ctl=null;rec?.abort?.();shots=[];draft=null;run=null;spot='';const x=items.get(cur);cur=null;if(x&&!x.name&&!x.photo&&!x.brand&&!x.notes)drop(x.id);draw()});
+$('sheet').addEventListener('close',()=>{ctl?.abort();ctl=null;rec?.abort?.();shots=[];if(begun(draft)&&$('said')){stash(false);toast('Your unfinished piece is kept. Tap + to finish it.')}clearTimeout(hush);hush=0;cleared='';draft=null;run=null;spot='';const x=items.get(cur);cur=null;if(x&&!x.name&&!x.photo&&!x.brand&&!x.notes)drop(x.id);draw()});
 function toast(t,undo,ms=7000){clearTimeout(tt);const b=$('toast');b.hidden=false;b.innerHTML=`<span>${esc(t)}</span>`;if(undo){const u=document.createElement('button');u.textContent='Undo';u.onclick=()=>{b.hidden=true;undo()};b.append(u)}tt=setTimeout(()=>b.hidden=true,ms)}
 function change(id,p){const x=items.get(id);if(x)save({...x,...p})}
 
 
 const acts={
-  add:()=>addSheet(),guide,tipsPhoto:()=>tips('photo'),tipsFold:()=>tips('fold',items.get(cur)?.category),tipsDone:()=>$('tips').close(),guided(){saveSettings({guided:true});$('sheet').open?$('sheet').close():draw()},firstPiece(){saveSettings({guided:true});addSheet()},toLaundry(){$('sheet').close();go('laundry')},pile:()=>pileSheet(),close:()=>$('sheet').close(),photo:()=>$('cam').click(),onephoto:()=>$('one').click(),restore:()=>$('restore').click(),mic:listen,
+  add:()=>addSheet(),guide,startOver(){stash();const v=saved('draft')||'';forget();cleared=v;addSheet()},startBack(){if(cleared)remember('draft',cleared);cleared='';addSheet()},tipsPhoto:()=>tips('photo'),tipsFold:()=>tips('fold',items.get(cur)?.category),tipsDone:()=>$('tips').close(),guided(){saveSettings({guided:true});$('sheet').open?$('sheet').close():draw()},firstPiece(){saveSettings({guided:true});addSheet()},toLaundry(){$('sheet').close();go('laundry')},pile:()=>pileSheet(),close:()=>$('sheet').close(),photo:()=>$('cam').click(),onephoto:()=>$('one').click(),restore:()=>$('restore').click(),mic:listen,
   replay(){if($('intro'))return;view='closet';draw();document.body.prepend(INTRO.cloneNode(true));opening(true)},
   same(){const x=all().at(-1);if(x){$('said').value=line(x);heard()}},tag:()=>$('tag').click(),finish:endRun,washNew:()=>startRun({kind:'laundry'}),
   save(){const x=keepDraft();if(run)return endRun();$('sheet').close();toast('Saved '+x.name,()=>{drop(x.id);draw()})},
@@ -1115,7 +1140,7 @@ document.addEventListener('click',e=>{
   if(d.opt){saveSettings({[d.opt]:d.val});sfx();return draw()}
   if(d.cat){if(d.cat==='All')cats.clear();else if(!cats.delete(d.cat))cats.add(d.cat);return stay()}
   if(d.step){const id=d.for,go=x=>Math.min(99,Math.max(1,many(x)+Number(d.step)));
-    if(!id){if(draft){draft.n=go(draft);$('count').innerHTML=stepper(draft.n,'')}return}
+    if(!id){if(draft){draft.n=go(draft);soon();$('count').innerHTML=stepper(draft.n,'')}return}
     const x=items.get(id);if(!x)return;change(id,{n:go(x)});if(cur===id){$('count').innerHTML=stepper(many(items.get(id)),id);return}return stay(`[data-for="${id}"][data-step="${d.step}"]`)}
   if(d.open)return edit(d.open);if(d.tab)return tips(d.tab,items.get(cur)?.category||(draft&&facts(draft).category));
   if(d.a)return acts[d.a]?.();
@@ -1131,7 +1156,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='hue'){draft.color=t.value.toLowerCase();return heard()}
   if(t.id==='type'){draft.type=t.value;$('typebox').innerHTML='';return heard()}
   if(t.id==='tname'){$('terr').hidden=true;if(!artSet)setArt(guessArt(t.value));return}
-  if(t.id==='said')typing();
+  if(t.id==='said')typing();if(t.id==='spot'&&draft)soon();
   if(t.id==='q'){q=t.value;tiles()}
   if(t.dataset.f){const id=cur||t.closest('.sort')?.dataset.id;clearTimeout(t.w);const v=t.value;const x=items.get(id);if(!x)return;items.set(id,{...x,[t.dataset.f]:v});t.w=setTimeout(()=>{const y=items.get(id);if(y)save(y)},500)}});
 document.addEventListener('change',e=>{const t=e.target;
@@ -1142,12 +1167,12 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='cam'){const f=[...t.files];t.value='';gotPhotos(f)}
   if(t.id==='tag'&&t.files[0]){const f=t.files[0];t.value='';readTag(f)}
   if(t.id==='one'&&t.files[0]){const f=t.files[0];t.value='';onePhoto(f)}
-  if(t.id==='restore'&&t.files[0]){const f=t.files[0];t.value='';f.text().then(async s=>{const o=JSON.parse(s);if(o.app!=='keep-or-go'||!Array.isArray(o.items))throw 0;let n=0;const had=new Set();
+  if(t.id==='restore'&&t.files[0]){const f=t.files[0];t.value='';f.text().then(async s=>{const o=JSON.parse(s);if(o.app!=='keep-or-go'||!Array.isArray(o.items))throw 0;let n=0,newer=0;const had=new Set(),prior=new Map(),types=settings.types,labels=settings.labels;
     if(Array.isArray(o.types)){const l=[...mine()];for(const t of o.types.slice(0,20)){const c=cleanType(t?.n);if(c&&l.length<20&&!taken(c)&&!l.some(x=>x.n.toLowerCase()===c.toLowerCase()))l.push({n:c,i:OWNART[t.i]?t.i:'tag'})}if(l.length>mine().length)saveSettings({types:l})}
     if(o.labels&&typeof o.labels==='object'){const m={...settings.labels};for(const c of BUILTIN){const n=cleanType(o.labels[c]);if(n&&!m[c]&&!taken(n,c)){m[c]=n;settings.labels=m}}saveSettings({labels:m})}
-    for(const r of o.items){if(!r||!/^[\w-]{1,60}$/.test(r.id)||r.id==='settings')continue;const x={id:r.id,made:Number(r.made)||Date.now(),gone:!!r.gone,worn:!!r.worn};for(const k of['name','category','brand','color','size','fits','status','way','notes','place','seen'])x[k]=str(r[k],500);x.wears=Number(r.wears)||0;x.tidied=Number(r.tidied)||0;x.bd=BACKS[r.bd]?r.bd:'';x.cut=x.tidied===2&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.cut||'')&&r.cut.length<4e5?r.cut:'';if(!/^\d{4}-\d\d-\d\d$/.test(x.seen))x.seen='';x.category=typeOf({...x,ed:Number(r.ed)||0});x.n=many(r);if(!ST[x.status])x.status='';if(!WAYS[x.way])x.way='donate';x.photo=/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.photo||'')&&r.photo.length<2e5?r.photo:'';await save(x);n++;had.add(x.id)}
-    if([...items.keys()].every(k=>had.has(k)))saveSettings({backed:Date.now(),backLater:0});
-    if($('sheet').open)$('sheet').close();draw();toast(`Loaded ${n} items`)}).catch(()=>toast('That is not a backup from this app'))}});
+    for(const r of o.items){if(!r||!/^[\w-]{1,60}$/.test(r.id)||r.id==='settings')continue;const x={id:r.id,made:Number(r.made)||Date.now(),gone:!!r.gone,worn:!!r.worn};for(const k of['name','category','brand','color','size','fits','status','way','notes','place','seen'])x[k]=str(r[k],500);x.wears=Number(r.wears)||0;x.tidied=Number(r.tidied)||0;x.bd=BACKS[r.bd]?r.bd:'';x.cut=x.tidied===2&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.cut||'')&&r.cut.length<4e5?r.cut:'';if(!/^\d{4}-\d\d-\d\d$/.test(x.seen))x.seen='';x.category=typeOf({...x,ed:Number(r.ed)||0});x.n=many(r);if(!ST[x.status])x.status='';if(!WAYS[x.way])x.way='donate';x.photo=/^data:image\/jpeg;base64,[\w+/=]+$/.test(r.photo||'')&&r.photo.length<2e5?r.photo:'';x.ed=Math.min(Number(r.ed)||0,Date.now());had.add(x.id);const mine=items.get(x.id),age=y=>y.ed||y.made||0;if(mine&&age(mine)>=age(x)){if(age(mine)>age(x))newer++;continue}prior.set(x.id,mine||null);items.set(x.id,x);await write(x.id,x);n++}
+    if(!newer&&[...items.keys()].every(k=>had.has(k)))saveSettings({backed:Date.now(),backLater:0});
+    if($('sheet').open)$('sheet').close();draw();const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),more=!same(settings.types||[],types||[])||!same(settings.labels||{},labels||{});toast((n?`Loaded ${n} ${n===1?'piece':'pieces'}.`:'Nothing to load. Everything here is already up to date.')+(newer?` Kept your newer version of ${newer}.`:''),n||more?()=>{for(const[id,y]of prior)if(y){items.set(id,y);write(id,y)}else drop(id);saveSettings({types:types||[],labels:labels||{}});draw();toast('Put back as it was')}:null,20000)}).catch(()=>toast('That is not a backup from this app'))}});
 window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/'));if(f.length&&ready)gotPhotos(f)});
 
 (async()=>{
