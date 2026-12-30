@@ -1,5 +1,6 @@
 What these files are, and their licenses
-clean.js    Wardrobe's own code. Finds the clothes in a photo and evens out the light.
+clean.js    Wardrobe's own code. Finds the clothes in a photo, evens out the light, and works out what kind of clothing it is.
 ort.js, ort.wasm    ONNX Runtime Web, Microsoft, MIT License. https://github.com/microsoft/onnxruntime
 u2netp.onnx    U2-Net (small version), Xuebin Qin and others, Apache License 2.0. https://github.com/xuebinqin/U-2-Net
+what.onnx    MobileNetV3 trained on ImageNet-21K, Alibaba MIIL and timm. https://github.com/Alibaba-MIIL/ImageNet21K  Its last step was trained for Wardrobe on the free Clothing Dataset by Alexey Grigorev and contributors. https://github.com/alexeygrigorev/clothing-dataset
 Everything runs on the person's own device. No photo is sent anywhere.

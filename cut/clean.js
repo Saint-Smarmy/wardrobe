@@ -65,6 +65,25 @@ export async function clean({data,w,h}){
   for(let i=0;i<N;i++){const l=Math.max(.004,g[i]),k=Math.min(Math.pow(Math.min(1,l*gain),lift)/l,1/Math.max(.004,c[0][i],c[1][i],c[2][i]));for(let j=0;j<3;j++)out[i*4+j]=c[j][i]*k*255;out[i*4+3]=alpha[i]*255;
     if(alpha[i]>.5){const x=i%w,y=i/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   return x1>x0&&y1>y0?{data:out,w,h,box:[x0,y0,x1+1,y1+1]}:{why:'small'}}
+/* Says what kind of clothing a photo shows. In: one or more 224 by 224 pictures of the same piece. Out: types, best guess first, and a plain name for the piece when it is sure. */
+let seer;export const learn=what=>seer=ort.InferenceSession.create(new Uint8Array(what),{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+const KIND=[["Blazer","Formal"],["Button-up shirt","Tops"],["Dress","Dresses & skirts"],["Hat","Hats"],["Hoodie","Sweatshirts"],["Jacket","Jackets"],["Long sleeve shirt","Tops"],["Pants","Pants"],["Polo shirt","Tops"],["Shoes","Shoes"],["Shorts","Shorts"],["Skirt","Dresses & skirts"],["T-shirt","Tops"],["Tank top","Tops"],["Top","Tops"]],USUAL={"Dresses & skirts":0.102,"Formal":0.022,"Hats":0.034,"Jackets":0.062,"Pants":0.138,"Shoes":0.086,"Shorts":0.061,"Sweatshirts":0.02,"Tops":0.476};
+const GROUP=["Common","Hats","Shoes","Formal","Bags","Swimwear","Sleepwear","Underwear & socks","Activewear","Uniforms","Accessories"],LEAF="10,watch;7,socks;2;7,socks;7,socks;2;4,backpack;4;4;4;4;4;0;10,bandana;1,baseball cap;1;6,robe;10,gloves;9;0;10,belt;1,beret;0;5,bikini;5;3;7;0;2;1;7;10,bolo tie;0;1;4;2,boots;2,boots;1;2;10,bow tie;10,bracelet;7,bra;4,briefcase;7,underwear;2;3;2,boots;7,camisole;7,camisole;1,cap;1,cap;1,cap;0;4;2;2,boots;2;1;4,purse;0;0;7;0;2,boots;1,cowboy hat;10;0,jeans;10,watch;3;4;3;7,boxers;4;0;6,robe;3;9;4;2,sandals;4,purse;9;10;1;2,sandals;2;2;3;3;9;0;1;7;10,gloves;10,gloves;0;0;9;10;1;1;1;2,boots;0;0;7,socks;0;0;0,jeans;8,jersey;0,jersey;0;1;0,pants;10,gloves;0;4;7;9;8,leggings;8,leotard;7;7;0,pants;5,swimsuit;5,swimsuit;9,uniform;0;10,mittens;10,belt;10,scarf;10,necklace;10,tie;6;6,nightgown;6;7,stockings;9;9;0;0;0;4;2;2;6,pajamas;6,pajamas;0;0;10,earrings;2,sneakers;10,watch;0;4;0;2;2;4,purse;4;2,boots;6,robe;0;2,boots;2,sneakers;2;2;2,sandals;0;4;10,scarf;10,shawl;0;2,shoes;2,shoes;4;0;4,purse;3;0;1,beanie;0;0;0,pants;1;7,socks;1;10,glasses;8;7,stockings;10,scarf;3;10,sunglasses;1;7;3;0;8,sweatpants;0;8,sweatsuit;5,swim trunks;5,swimsuit;0;3;7,tights;0;0;0,pants;0,pants;1;0;7;7;7;7;0;10,wallet;10,watch;1;4;10,tie;10,watch;4".split(';').map(v=>{const[t,n]=v.split(',');return{t:GROUP[t],n}});
+export async function look({pics}){
+  const net=await seer,sum=[];
+  for(const d of pics){const x=new Float32Array(3*224*224);for(let i=0;i<224*224;i++)for(let k=0;k<3;k++)x[k*224*224+i]=d[i*4+k]/255;
+    const y=(await net.run({x:new ort.Tensor('float32',x,[1,3,224,224])})).y.data;y.forEach((v,i)=>sum[i]=(sum[i]||0)+v/pics.length)}
+  const top=Math.max(...sum.slice(0,KIND.length)),p=KIND.map((_,i)=>Math.exp(sum[i]-top)),all=p.reduce((a,b)=>a+b),by={};KIND.forEach(([,t],i)=>by[t]=(by[t]||0)+p[i]/all);
+  let q=0;for(const t in by)q+=by[t]/=USUAL[t]**.3;for(const t in by)by[t]/=q;
+  const order=Object.keys(by).sort((a,b)=>by[b]-by[a]),best={};LEAF.forEach((l,i)=>{const v=sum[KIND.length+i];if(!best[l.t]||v>best[l.t].v)best[l.t]={v,n:l.n}});
+  const plain=Math.max(...['Common','Hats','Shoes','Formal'].map(t=>best[t].v)),need={Bags:.5,'Underwear & socks':.4};let rare='',lead=0;
+  for(const t of GROUP.slice(4)){const by=best[t].v-plain-(need[t]||0);if(by>lead){lead=by;rare=t}}
+  if(rare)return{types:[rare,...order],near:[order[0]],sure:.8,kind:best[rare].n||''};
+  const type=order[0],i=p.reduce((a,v,i)=>KIND[i][1]===type&&(a<0||v>p[a])?i:a,-1);let kind=p[i]/all>.6?KIND[i][0].toLowerCase().replace('t-shirt','T-shirt'):'';
+  const high=n=>Math.max(...LEAF.map((l,i)=>l.n===n?sum[KIND.length+i]:-1e9));
+  if(type==='Hats')kind=best[type].n||kind;if(type==='Shoes')kind=best.Shoes.v>high('shoes')+.8?best.Shoes.n:'shoes';if(type==='Pants'&&high('jeans')>high('pants')-1.5)kind='jeans';
+  return{types:order,near:order.slice(1).filter(t=>by[t]>.03),sure:by[type],kind}}
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope)self.onmessage=async({data:m})=>{try{
   if(m.wasm){await start(m.wasm,m.model);return postMessage({ready:true})}
+  if(m.what)return void learn(m.what);if(m.pics)return postMessage({id:m.id,...await look(m)});
   const r=await clean(m);postMessage({id:m.id,...r},r.data?[r.data.buffer]:[])}catch(e){postMessage({id:m.id,error:String(e)})}};

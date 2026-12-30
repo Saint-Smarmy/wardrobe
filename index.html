@@ -204,7 +204,8 @@ dialog{border-radius:16px 16px 0 0;padding-top:20px}dialog::before{content:"";po
 .newchip{background:none!important;border:1.5px dashed var(--soft)!important;color:var(--soft)!important}
 .said{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--act);color:var(--acton);padding:10px 14px;border-radius:min(max(var(--r),6px),14px);font-size:16px}.said button{background:none;border:0;color:inherit;text-decoration:underline;padding:4px;min-height:36px}
 .newtype{display:grid;gap:12px;background:var(--raise);padding:14px;border-radius:min(max(var(--r),6px),16px)}.newtype input{background:var(--bg)}.arts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px}.arts button{padding:0;min-height:46px;display:grid;place-content:center;background:var(--bg);color:var(--ink);border:0;border-radius:min(max(var(--r),6px),12px)}.arts [aria-pressed=true]{background:var(--act);color:var(--acton)}
-.owntypes{display:grid;gap:8px}.owntypes>div{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center}.owntypes small{color:var(--soft)}.own select{width:auto;max-width:62%}#typebox:empty{display:none}</style></head><body>
+.owntypes{display:grid;gap:8px}.owntypes>div{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center}.owntypes small{color:var(--soft)}.own select{width:auto;max-width:62%}#typebox:empty{display:none}#maybe{align-items:center}#huerow[hidden]{display:none}#hue{max-width:60%}
+</style></head><body>
 <div id="intro" aria-hidden="true"><canvas></canvas></div>
 <div id="app">
 <header><div class="in"><button id="brand" type="button" aria-label="Wardrobe, go to the start"><svg class="logo" viewBox="86 28 228 344" aria-hidden="true"><path d="M116 58q84-40 168 0M96 58h208v24H96zM108 82v244M292 82v244M98 326h204v18H98zM122 344v18M278 344v18M200 82v244M178 190v28M222 190v28"/></svg><h1>Wardrobe</h1></button><button id="help" type="button" data-a="guide" aria-label="How it works"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.700 2.700 0 1 1 4 2.400c-.9.500-1.300 1-1.300 2M12 16.800v.1"/></svg></button><button id="more" type="button" data-v="settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z"/></svg></button></div></header>
@@ -315,8 +316,9 @@ const tool=()=>cutter??=(async()=>{
   try{const w=new Worker(at('clean.js'),{type:'module'}),wait=new Map();let up,down;const ready=new Promise((r,j)=>{up=r;down=j});
     w.onerror=e=>{down(Error('worker'));for(const f of wait.values())f({why:'error'});wait.clear()};
     w.onmessage=({data:m})=>{if(m.ready)return up();if(m.id===undefined)return down(Error(m.error));wait.get(m.id)?.(m.error?{why:'error'}:m);wait.delete(m.id)};
-    w.postMessage({wasm,model});await ready;return m=>new Promise(r=>{const id=uid();wait.set(id,r);w.postMessage({...m,id},[m.data.buffer])})}
-  catch{const m=await import(at('clean.js'));await m.start(wasm,model);return m.clean}})().catch(e=>{cutter=null;throw e});
+    w.postMessage({wasm,model});await ready;const ask=(m,b)=>new Promise(r=>{const id=uid();wait.set(id,r);w.postMessage({...m,id},b)}),f=m=>ask(m,[m.data.buffer]);let known;
+    f.learn=()=>known??=get('what.onnx').then(b=>w.postMessage({what:b},[b])).catch(e=>{known=null;throw e});f.look=async pics=>{await f.learn();return ask({pics},[])};return f}
+  catch{const m=await import(at('clean.js'));await m.start(wasm,model);const f=x=>m.clean(x);let known;f.learn=()=>known??=get('what.onnx').then(b=>m.learn(b)).catch(e=>{known=null;throw e});f.look=async pics=>{await f.learn();return m.look({pics})};return f}})().catch(e=>{cutter=null;throw e});
 const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 // The backdrops. Each is [name, light, middle, edge, cloth]. All are drawn here, and kept calm so the clothes stand out.
 const BACKS={linen:['Grey linen','#dfe1e0','#d2d5d5','#b9bebf','linen'],oat:['Oat linen','#e4ddcf','#d8cfbe','#bfb5a1','linen'],sage:['Sage linen','#d0d7c9','#c0c9b8','#a4ae9c','linen'],dusk:['Blue linen','#cad4dd','#b9c5d0','#9caab7','linen'],
@@ -359,7 +361,35 @@ async function studio(c){
   if(r.why)return r;
   const cut=canvas(r.w,r.h);cut.getContext('2d').putImageData(new ImageData(r.data,r.w,r.h),0,0);
   const layer=canvas(BW,BH),g=layer.getContext('2d'),[x0,y0,x1,y1]=r.box,k=Math.min(BW*.84/(x1-x0),BH*.84/(y1-y0),1.6),w=(x1-x0)*k,h=(y1-y0)*k;
-  g.imageSmoothingQuality='high';g.drawImage(cut,x0,y0,x1-x0,y1-y0,(BW-w)/2,(BH-h)/2-4,w,h);return{layer}}
+  g.imageSmoothingQuality='high';g.drawImage(cut,x0,y0,x1-x0,y1-y0,(BW-w)/2,(BH-h)/2-4,w,h);return{layer,box:[x0/r.w,y0/r.h,x1/r.w,y1/r.h]}}
+/* What the photo shows, worked out on this device: the type, a plain word for the piece, and its main color. What the person says or picks always wins. */
+function square(c,b=[0,0,1,1]){ // the piece with a little room, on a square of its own surroundings
+  let x=b[0]*c.width,y=b[1]*c.height,w=(b[2]-b[0])*c.width,h=(b[3]-b[1])*c.height;const p=b[2]-b[0]<1||b[3]-b[1]<1?.07*Math.max(w,h):0,X=Math.max(0,x-p),Y=Math.max(0,y-p);w=Math.min(c.width,x+w+p)-X;h=Math.min(c.height,y+h+p)-Y;
+  let i=paint(c,X,Y,w,h,Math.max(224,Math.min(900,Math.max(w,h))));while(Math.max(i.width,i.height)>448)i=paint(i,0,0,i.width,i.height,Math.max(i.width,i.height)/2);i=paint(i,0,0,i.width,i.height,224);
+  const g=i.getContext('2d'),W=i.width,H=i.height,e=[g.getImageData(0,0,W,1),g.getImageData(0,H-1,W,1),g.getImageData(0,0,1,H),g.getImageData(W-1,0,1,H)],mid=k=>{const l=[];for(const d of e)for(let j=k;j<d.data.length;j+=4)l.push(d.data[j]);return l.sort((a,b)=>a-b)[l.length>>1]};
+  const o=canvas(224,224),t=o.getContext('2d');t.fillStyle=`rgb(${mid(0)},${mid(1)},${mid(2)})`;t.fillRect(0,0,224,224);t.drawImage(i,(224-W)/2,(224-H)/2);return t.getImageData(0,0,224,224).data}
+const COLORNAMES=['Black','Gray','White','Cream','Tan','Brown','Red','Burgundy','Pink','Orange','Yellow','Olive','Green','Teal','Light blue','Blue','Navy','Purple'];
+function colorOf(c){
+  const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n={},lin=v=>(v/=255)>.04045?((v+.055)/1.055)**2.4:v/12.92,f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;let all=0;
+  for(let i=0;i<d.length;i+=16){if(d[i+3]<240)continue;const r=lin(d[i]),g=lin(d[i+1]),b=lin(d[i+2]),y=f(.2126*r+.7152*g+.0722*b),x=f((.4124*r+.3576*g+.1805*b)/.9505),z=f((.0193*r+.1192*g+.9505*b)/1.089),L=116*y-16,A=500*(x-y),B=200*(y-z),C=Math.hypot(A,B),h=(Math.atan2(B,A)*180/Math.PI+360)%360;
+    const sky=h>=222&&h<305,k=L<19&&C<(sky?9:14)||L<27&&C<7?'Black':C<7||C<9&&L>45?(L<31?'Black':L<80?'Gray':'White'):h<20||h>=335?(L<38?'Burgundy':L>62||C<35?'Pink':'Red'):h<48?(L<36?(C>32?'Burgundy':'Brown'):C>45?(L>68?'Pink':'Red'):L<56?'Brown':L>74?'Pink':'Tan'):h<74?(C>50&&L>55?'Orange':L<54?'Brown':C<9&&L>82?'White':L>85?'Cream':'Tan'):h<106?(L<42?(C<14?'Black':h<88?'Brown':'Olive'):C>48?'Yellow':C<12&&L>84?'White':L>86?'Cream':L<56&&h>90?'Olive':'Tan'):h<128?(L<62?'Olive':C>40?'Yellow':'Cream'):h<178?'Green':h<222?'Teal':h<305?(L<(C<22?31:27)?'Navy':L>68?'Light blue':C<9?'Gray':'Blue'):'Purple';
+    n[k]=(n[k]||0)+1;all++}
+  if(!all)return'';for(const[a,b]of[['Cream','White'],['Navy','Black'],['Burgundy','Red'],['Olive','Green'],['Light blue','Blue'],['Tan','Brown']])if(n[a]&&n[b]){const[x,y]=n[a]>n[b]?[a,b]:[b,a];n[x]+=n[y]*.5;n[y]*=.5}
+  const l=Object.entries(n).sort((a,b)=>b[1]-a[1]);return l[0][1]<all*.36&&l.filter(e=>e[1]>all*.1).length>3?'Multicolor':l[0][0]}
+async function see(c,r){
+  const f=await tool(),g=await f.look(r.layer?[square(c,r.box),square(c)]:[square(c)]);if(!g?.types)return null;
+  g.color=colorOf(r.layer||paint(c,c.width*.3,c.height*.3,c.width*.4,c.height*.4,200));return g}
+const OFTEN={Tops:['Activewear','Sweatshirts','Uniforms'],Sweatshirts:['Jackets','Tops','Activewear'],Jackets:['Sweatshirts','Formal','Activewear'],Pants:['Activewear','Sleepwear','Uniforms'],Shorts:['Activewear','Swimwear','Sleepwear'],'Dresses & skirts':['Tops','Sleepwear','Formal'],Formal:['Jackets','Tops','Uniforms'],Hats:['Accessories'],'Underwear & socks':['Swimwear','Accessories','Sleepwear'],Swimwear:['Underwear & socks','Activewear','Shorts'],Accessories:['Bags','Underwear & socks'],Bags:['Accessories'],Sleepwear:['Dresses & skirts','Pants','Tops'],Activewear:['Pants','Shorts','Tops'],Uniforms:['Tops','Pants','Formal']}; // what a type is most often mixed up with
+const BOTH={'Activewear Pants':'athletic pants','Activewear Shorts':'athletic shorts','Activewear Tops':'athletic shirt','Sleepwear Pants':'pajama pants','Sleepwear Shorts':'pajama shorts','Sleepwear Tops':'pajama top','Uniforms Pants':'uniform pants','Uniforms Tops':'uniform shirt','Swimwear Shorts':'swim trunks'}; // picked type and what the photo shows
+const PLAIN={Tops:'shirt',Sweatshirts:'sweatshirt',Jackets:'jacket',Pants:'pants',Shorts:'shorts',Activewear:'activewear',Swimwear:'swimwear','Dresses & skirts':'dress',Formal:'formal wear',Uniforms:'uniform',Sleepwear:'sleepwear','Underwear & socks':'underwear',Shoes:'shoes',Hats:'hat',Bags:'bag',Accessories:'accessory',Other:'piece'};
+// Everything known about the piece being added: first what was said or picked, then what the photo shows.
+function facts(d){
+  const r=read(d.text||''),g=d.see;if(d.tag){r.brand=r.brand||d.tag.brand;r.size=r.size||d.tag.size}
+  if(g){r.category=r.category||g.types[0];r.guess=!d.type&&!r.told;const c=d.color||r.color||(g.color||'').toLowerCase();
+    if(!r.named){const words=loose(r);r.color=c;const noun=g.kind&&g.types[0]===r.category?g.kind:BOTH[r.category+' '+g.types[0]]||PLAIN[r.category]||label(r.category),tint=COLOR1.test(words.split(' ').pop()||'')||new RegExp('\\b(?:'+COLORS+')\\b','i').test(words)?'':c,n=[/^(?:men|women|boy|girl|kid)'?s\b/i.test(words)?words:tint,/^(?:men|women|boy|girl|kid)'?s\b/i.test(words)?tint:words,noun].filter(Boolean).join(' ');r.name=n[0].toUpperCase()+n.slice(1)}
+    else r.color=c}
+  else if(d.color)r.color=d.color;
+  return r}
 const ASK=n=>`${n>1?`These ${n} photos show`:'This photo shows'} someone's clothes, shoes or accessories laid out so they can catalog what they own. List every item of clothing, footwear or accessory that was laid out to be cataloged. A pair counts as one item. Ignore furniture, floors, bags of trash and other background things. If the same item appears in more than one photo, list it once.
 
 Reply with only a JSON array. Each element:
@@ -405,7 +435,7 @@ function neat(n,r){
   NOUN=NOUN||new RegExp("(?<![\\w-])(?:"+[...KINDS.flatMap(k=>k[1].split('|')),...'sleepwear|pajamas|pajama pants|pajama bottoms|pajama top|pajama set|pyjamas|pjs|nightgown|night gown|nightshirt|robe|bathrobe|sleep shirt|sleep pants|sleep shorts|uniform|uniforms|scrubs|scrub top|scrub pants|swimwear|swimsuit|swim suit|swim trunks|swim shorts|bathing suit|bikini|activewear|sportswear|blue jeans'.split('|')].sort((a,b)=>b.length-a.length).join('|')+")(?![\\w-])",'gi');
   const segs=n.split(', '),isD=w=>DESC.has(w.toLowerCase())||COLOR1.test(w),odd=l=>l.length&&l.length<4&&l.every(w=>/^[\p{L}][\p{L}&'.-]*$/u.test(w)&&!isD(w)&&!NOTBRAND.test(w)&&w.length>1);
   let at=-1,hit=null;segs.forEach((g,i)=>{for(const m of g.split(/ (?:with|for|from) /i)[0].matchAll(NOUN)){const weak=/^(?:long sleeve|button[ -](?:up|down)|flannel|fleece|top|flats|heels|thermals|slides)$/i;if(hit&&weak.test(m[0])&&!weak.test(hit[0]))continue;at=i;hit=m}});
-  if(!hit)return n;
+  r.named=!!hit||!!r.brand&&n.toLowerCase()===r.brand.toLowerCase();if(!hit)return n;
   const g=segs[at],cutAt=g.search(/ (?:with|for|from) /i),core=cutAt<0?g:g.slice(0,cutAt),tail=cutAt<0?'':g.slice(cutAt),W=t=>t.trim().split(/\s+/).filter(Boolean);
   let pre=W(core.slice(0,hit.index)),noun=hit[0],post=W(core.slice(hit.index+noun.length)),front=[],rest=[],keep='';
   const brand=l=>{if(r.brand||!odd(l))return false;r.brand=l.map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');return true};
@@ -421,6 +451,11 @@ function neat(n,r){
   // people say "black blue jeans" for black jeans
   if(/^blue jeans$/i.test(noun)&&o.some(w=>COLOR1.test(w))||/^jeans$/i.test(noun)&&/^blue$/i.test(o[o.length-1]||'')&&/^(?:black|white|gr[ae]y|brown|tan|khaki|red|green)$/i.test(o[o.length-2]||'')){noun='jeans';if(/^blue$/i.test(o[o.length-1]||''))o.pop()}
   return[[...f,...o,noun].join(' ')+keep+tail,...rest].join(', ')}
+// With a photo there is no need to name the piece, so loose words are a description ("striped") or the brand ("Report Collection").
+function loose(r){const out=[];for(const g of r.name.split(', ')){const l=g.trim().split(/\s+/).filter(Boolean);
+    if(!r.brand&&l.length&&l.length<4&&l.every(w=>/^[\p{L}][\p{L}\d&'.-]+$/u.test(w)&&!DESC.has(w.toLowerCase())&&!COLOR1.test(w)&&!NOTBRAND.test(w)))r.brand=l.map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+    else{let i=l.findIndex(w=>DESC.has(w.toLowerCase())||COLOR1.test(w));if(!r.brand&&i>0&&i<4&&l.slice(0,i).every(w=>!NOTBRAND.test(w))){r.brand=l.slice(0,i).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');l.splice(0,i)}if(l.length)out.push(l.join(' '))}}
+  return out.join(' ').toLowerCase()}
 const NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50};
 function digits(s){
   s=s.replace(/\b(twenty|thirty|forty|fifty)[\s-]+(one|two|three|four|five|six|seven|eight|nine)\b/gi,(_,a,b)=>NUM[a.toLowerCase()]+NUM[b.toLowerCase()]);
@@ -723,7 +758,7 @@ function endRun(){const x=run;run=null;if(!x)return $('sheet').close();
   if(!x.n){$('sheet').close();return}
   sheet(`<h2>${x.n} ${x.n===1?'piece':'pieces'} logged</h2><p>This load is done. You now have ${here().length} in your wardrobe.</p><div class="seg">${todo().length?`<button data-end="sort">Sort ${todo().length}</button>`:''}<button class="main" data-end="closet">Done</button></div>`)}
 // The big welcome card. It stays at the top until the person says "Got it" or hides it.
-const welcome=hide=>`<div class="hello"><button data-a="guide"><span class="trio" aria-hidden="true">${STEP_ART.map(p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`).join('')}</span><b>How it works</b><span>Take a photo, say what it is, and find it any time. Tap here and we’ll walk you through it.</span><em>Show me how</em></button>${hide?'<button class="hide" data-a="guided" aria-label="Hide this card"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':''}</div>`;
+const welcome=hide=>`<div class="hello"><button data-a="guide"><span class="trio" aria-hidden="true">${STEP_ART.map(p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`).join('')}</span><b>How it works</b><span>Take a photo, say the brand and size, and find it any time. Tap here and we’ll walk you through it.</span><em>Show me how</em></button>${hide?'<button class="hide" data-a="guided" aria-label="Hide this card"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':''}</div>`;
 // One quiet strip under the count: a backup reminder when one is due, otherwise photos still waiting for the backdrop.
 const DAY=864e5;
 const fresh=()=>all().filter(x=>(x.ed||x.made||0)>(settings.backed||0));
@@ -774,7 +809,7 @@ function goPage(){
 /* ---------- Sheets ---------- */
 const STEP_ART=['<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/>','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>','<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>'];
 function guide(){
-  const steps=[['Take a photo','Tap + and lay one piece flat on a plain floor or bed, in daylight. The app clears away the background and evens out the light.'],['Say what it is',(micOK?'Tap the mic and say':'Tap the box, then the mic on your keyboard, and say')+' “Old Navy khakis, size 32 30.” The app fills in the brand and size. Typing works too.'],['Find it any time','Every piece is in your Wardrobe with its photo and size. Search by name, brand, color or place.']];
+  const steps=[['Take a photo','Tap + and lay one piece flat on a plain floor or bed, in daylight. The app clears away the background and works out the type and color.'],['Say the brand and size',(micOK?'Tap the mic and say':'Tap the box, then the mic on your keyboard, and say')+' “Old Navy, size 32 30.” Those are the things a photo can’t show. If the type or color is off, one tap fixes it.'],['Find it any time','Every piece is in your Wardrobe with its photo and size. Search by name, brand, color or place.']];
   const extras=[['Where it is kept','Type a place, like Top drawer, when you add a piece. Search for that place later to see everything in it.'],['Let go','Tap Sort on new pieces to choose Keep, Maybe or Let go. The Let go tab holds them until they have left the house.'],['Laundry day','Tap what is in the wash. After a few loads, choose “Not worn lately” in your Wardrobe to see what you never wear.'],...(photoAI?[['A whole pile','Take one photo of several things and Claude lists them for you.']]:[])];
   sheet(head('How it works')+`<ol class="steps">${steps.map(([t,d],i)=>`<li><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${STEP_ART[i]}</svg><div><b>${i+1}. ${t}</b><p>${d}</p></div></li>`).join('')}</ol><details class="extras"><summary>Extras, only if you want them</summary>${extras.map(([t,d])=>`<p><b>${t}.</b> ${d}</p>`).join('')}</details>${items.size?'<button class="main" data-a="guided">Got it</button>':'<button class="main" data-a="firstPiece">Add your first piece</button>'}`)}
 function sheet(h){$('body').innerHTML=h;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
@@ -786,17 +821,17 @@ const tabs=m=>photoAI?`<div class="seg" role="group" aria-label="How to add"><bu
 const how=()=>micOK?'Tap the mic and say it.':'Tap the box, then the mic on your keyboard, and say it. Typing works too.';
 let spot='';
 function addSheet(){
-  shots=[];draft={photo:'',text:''};tool().catch(()=>{});const last=all().at(-1);
+  shots=[];draft={photo:'',text:''};tool().then(f=>f.learn()).catch(()=>{});const last=all().at(-1);
   sheet(`<div class="top"><h2>${run?'Laundry day':'Add a piece'}</h2><button data-a="${run?'finish':'close'}">${run?(run.n?`Finish (${run.n})`:'Finish'):'Close'}</button></div>`+tabs(1)+`<button class="snap" id="snap" data-a="onephoto">${cameraIcon}<span>Take a photo</span><small>Lay it flat on a plain floor or bed, in daylight, with space around it.</small></button><div class="shotbar" id="shotbar" role="status"></div>
-<div class="lab"><label for="said">What is it?</label><p class="soft" id="how" style="font-weight:400">${how()} For example, “Old Navy khakis, size 32 30${run?.kind==='laundry'?'.” It counts as Keep and fits, since you wear it.':', they fit, keep.”'}</p><div class="say"><textarea id="said" rows="3" autocapitalize="sentences"></textarea>${micOK?`<button class="mic main" id="mic" data-a="mic" aria-label="Speak">${micIcon}</button>`:''}</div></div>
+<div class="lab"><label for="said">Brand, size and fit</label><p class="soft" id="how" style="font-weight:400">The photo fills in the type and color. ${how()} For example, “Old Navy, size 32 30${run?.kind==='laundry'?'.” It counts as Keep and fits, since you wear it.':', they fit, keep.”'}</p><div class="say"><textarea id="said" rows="3" autocapitalize="sentences"></textarea>${micOK?`<button class="mic main" id="mic" data-a="mic" aria-label="Speak">${micIcon}</button>`:''}</div></div>
 <div class="ideas">${last?.name?`<button data-a="same">Same as last: ${esc(last.name)}</button>`:''}${photoAI?'<button data-a="tag">Read the tag</button>':''}</div>
 <div class="got" id="got" role="status"></div><div class="ideas" id="ideas"></div>
-<div class="lab own"><span>Type</span><button class="pick" data-a="allTypes" aria-expanded="false"></button></div>${typePick('type','Other','hidden')}<div id="typebox"></div>
+<div class="lab own"><span>Type</span><button class="pick" data-a="allTypes" aria-expanded="false"></button></div>${typePick('type','Other','hidden')}<div class="ideas" id="maybe"></div><div id="typebox"></div><div class="lab own" id="huerow" hidden><span>Color</span><select id="hue" aria-label="Color"></select></div>
 <div class="lab own"><span>How many do you own?</span><span id="count">${stepper(1,'')}</span></div>
 <label>Where is it kept? (optional)<input id="spot" maxlength="40" list="spots" autocomplete="off" placeholder="Top drawer" value="${esc(spot)}"></label><datalist id="spots">${[...new Set([...top(here(),'place',6),'Top drawer','Bottom drawer','Closet rail','Closet shelf','Shoe rack'])].map(p=>`<option value="${esc(p)}">`).join('')}</datalist><div class="seg"><button data-a="save" id="save" disabled>${run?'Save, finish':'Save'}</button><button class="main" data-a="saveNext" id="savenext" disabled>${run?'Save, next':'Save, add another'}</button></div>${run?'':'<button class="link" data-a="toLaundry">Doing laundry? Use Laundry day</button>'}`)}
 const line=x=>[x.brand,x.name].filter(Boolean).join(' ')+(x.size?', size '+x.size:'');
 const top=(l,f,n)=>{const c={};for(const x of l)if(x[f])c[x[f]]=(c[x[f]]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n).map(e=>e[0])};
-const read=t=>{const r=hear(t,known()),own=[...mine(),...BUILTIN.filter(c=>settings.labels?.[c]).map(c=>({n:c,say:label(c)}))].find(o=>new RegExp('(?<![\\p{L}\\d])'+rx(o.say||o.n).replace(/s$/i,'')+'(?:e?s)?(?![\\p{L}\\d])','iu').test(t));if(own)r.category=own.n;if(draft?.type)r.category=draft.type;if(run?.kind==='laundry'){r.fits=r.fits||'yes';r.status=r.status||(r.fits==='no'?'':'keep')}return r};
+const read=t=>{const r=hear(t,known()),own=[...mine(),...BUILTIN.filter(c=>settings.labels?.[c]).map(c=>({n:c,say:label(c)}))].find(o=>new RegExp('(?<![\\p{L}\\d])'+rx(o.say||o.n).replace(/s$/i,'')+'(?:e?s)?(?![\\p{L}\\d])','iu').test(t));if(own){r.category=own.n;r.named=true}r.told=!!r.category;if(draft?.type)r.category=draft.type;if(run?.kind==='laundry'){r.fits=r.fits||'yes';r.status=r.status||(r.fits==='no'?'':'keep')}return r};
 function ideas(r){ // sizes and brands this person already uses for this kind of thing
   if(!r.category)return'';const l=all().filter(x=>x.category===r.category),o=[];
   if(!r.size){const b=l.filter(x=>r.brand&&x.brand===r.brand);for(const v of[...new Set([...top(b,'size',2),...top(l,'size',2)])].slice(0,2))o.push(['size '+v,'Size '+v])}
@@ -812,13 +847,16 @@ async function readTag(f){
   catch{if($('said')===box)h.textContent='The tag could not be read just now. Say the brand and size instead.'}}
 const known=()=>[...new Set(all().map(x=>x.brand).filter(b=>b&&b.length>2))];
 function heard(){
-  const t=$('said').value;draft.text=t;const r=read(t),tag=draft.tag;if(tag){r.brand=r.brand||tag.brand;r.size=r.size||tag.size}if(r.n!==draft.said){draft.said=r.n;if(r.n){draft.n=many(r);$('count').innerHTML=stepper(draft.n,'')}}if(!$('typebox').firstChild)$('type').value=draft.type||r.category||'Other';nowType();const ok=!!(t.trim()||draft.photo||tag);$('ideas').innerHTML=ideas(r);
-  $('got').innerHTML=t.trim()||tag?[['Item',r.name],['Brand',r.brand],['Size',r.size],['Fits',{yes:'yes',no:'no'}[r.fits]],['Decision',ST[r.status]],['Then',r.status==='go'&&WAYS[r.way]]].filter(a=>a[1]).map(([l,v])=>`<span><i style="display:block;font-style:normal">${l}: <b>${esc(v)}</b></i></span>`).join(''):'';
+  const t=$('said').value;draft.text=t;const r=facts(draft),tag=draft.tag,g=draft.see;if(r.n!==draft.said){draft.said=r.n;if(r.n){draft.n=many(r);$('count').innerHTML=stepper(draft.n,'')}}if(!$('typebox').firstChild)$('type').value=draft.type||r.category||'Other';nowType();const ok=!!(t.trim()||draft.photo||tag);$('ideas').innerHTML=ideas(r);
+  const more=g&&r.guess?[...new Set([...(g.near||[]),...(OFTEN[r.category]||[])])].filter(c=>c!==r.category).slice(0,3):[];
+  $('maybe').innerHTML=more.length?`<span class="soft">Not right?</span>`+more.map(c=>`<button data-ptype="${esc(c)}">${esc(label(c))}</button>`).join(''):'';
+  $('huerow').hidden=!g;if(g){const c=(r.color||'')[0]?.toUpperCase()+(r.color||'').slice(1);$('hue').innerHTML=[...new Set([c,...COLORNAMES,'Multicolor'])].filter(Boolean).map(n=>`<option${n===c?' selected':''}>${esc(n)}</option>`).join('')}
+  $('got').innerHTML=t.trim()||tag||g?[['Item',r.name],['Brand',r.brand],['Size',r.size],['Fits',{yes:'yes',no:'no'}[r.fits]],['Decision',ST[r.status]],['Then',r.status==='go'&&WAYS[r.way]]].filter(a=>a[1]).map(([l,v])=>`<span><i style="display:block;font-style:normal">${l}: <b>${esc(v)}</b></i></span>`).join(''):'';
   $('save').disabled=$('savenext').disabled=!ok}
 function keepDraft(){
-  rec?.abort?.();const r=read(draft.text);if(draft.tag){r.brand=r.brand||draft.tag.brand;r.size=r.size||draft.tag.size}
+  rec?.abort?.();const r=facts(draft);
   spot=$('spot').value.trim();spot=spot&&spot[0].toUpperCase()+spot.slice(1);const x={...fromRun(),place:spot,id:uid(),made:Date.now(),name:r.name||[r.color,r.category&&label(r.category)].filter(Boolean).join(' ')||'Unnamed piece',n:many(draft),category:r.category||'Other',brand:r.brand,color:r.color,size:r.size,fits:r.fits,status:r.status,way:r.way||'donate',worn:r.worn,notes:'',gone:false,photo:draft.photo,...(draft.bd?{tidied:2,bd:draft.bd,cut:pack(draft.layer)}:{tidied:draft.layer?-1:0})};
-  draft.saved=x.id;save(x);if(run)run.n++;draft=null;return x}
+  draft.saved=x.id;draft.was=[x.name,x.category,x.color].join('|');save(x);if(run)run.n++;draft=null;return x}
 function listen(){
   if(rec){rec.stop();return}
   const box=$('said'),base=box.value.trim();let r;try{r=rec=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;r.continuous=false;
@@ -837,9 +875,13 @@ async function onePhoto(f){
   const raw=crop(c);
   if(id){change(id,{photo:raw,tidied:0,bd:'',cut:''});if(cur===id)edit(id);return tidy(id,c)}
   if(!d||d!==draft)return;
-  d.photo=d.raw=raw;d.layer=null;d.bd='';snap(d);$('shotbar').innerHTML='<span class="soft">Adding the backdrop…</span>';heard();
+  d.photo=d.raw=raw;d.layer=null;d.bd='';snap(d);$('shotbar').innerHTML='<span class="soft">Looking at your photo…</span>';d.see=null;d.color='';heard();
   const job=d.job=(async()=>{let r;try{r=await studio(c)}catch{r={why:'error'}}return r})(),r=await job;
   if(d.job!==job)return;                       // a newer photo was taken meanwhile
+  see(c,r).catch(()=>null).then(g=>{if(!g||d.job!==job)return;d.see=g;
+    if(d===draft)return heard();                 // still on the sheet
+    const x=items.get(d.saved);if(!x||[x.name,x.category,x.color].join('|')!==d.was)return; // saved before it finished, and not edited since
+    const keep=draft;draft=d;const f=facts(d);draft=keep;change(x.id,{name:f.name||x.name,category:f.category||x.category,color:f.color,brand:x.brand||f.brand});if(!$('sheet').open)draw()});
   if(r.layer){d.layer=r.layer;d.bd=myBack();d.photo=merge(r.layer,d.bd)}
   if(d.saved){if(r.layer&&items.get(d.saved)?.photo===raw){change(d.saved,{photo:d.photo,tidied:2,bd:d.bd,cut:pack(d.layer)});if(!$('sheet').open)draw()}return} // saved before it finished
   if(d!==draft)return;snap(d);r.layer?shotBar(d):$('shotbar').innerHTML=`<span class="soft">${r.why==='error'?'Kept your photo as it is.':'Kept your photo as it is. A plain background and more light help next time.'}</span>`}
@@ -1031,7 +1073,8 @@ document.addEventListener('click',e=>{
   if(d.gone){const x=items.get(d.gone);change(d.gone,{gone:!x.gone});return draw()}
   if(d.del){const x=items.get(d.del);cur=null;drop(d.del);if($('sheet').open)$('sheet').close();else draw();toast('Removed '+(x?.name||'item'),x&&(()=>{save(x);draw();toast((x.name||'Item')+' is back')}),20000)}});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.value==='+new'&&t.tagName==='SELECT'){t.value=draft?draft.type||read(draft.text).category||'Other':items.get(cur)?.category||'Other';$('typebox').innerHTML=typeForm();$('tname').focus();$('typebox').scrollIntoView({block:'nearest'});return}
+  if(t.value==='+new'&&t.tagName==='SELECT'){t.value=draft?facts(draft).category||'Other':items.get(cur)?.category||'Other';$('typebox').innerHTML=typeForm();$('tname').focus();$('typebox').scrollIntoView({block:'nearest'});return}
+  if(t.id==='hue'){draft.color=t.value.toLowerCase();return heard()}
   if(t.id==='type'){draft.type=t.value;$('typebox').innerHTML='';return heard()}
   if(t.id==='tname'){$('terr').hidden=true;if(!artSet)setArt(guessArt(t.value));return}
   if(t.id==='said')heard();
