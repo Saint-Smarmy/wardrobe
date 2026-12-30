@@ -216,6 +216,14 @@ dialog{border-radius:16px 16px 0 0;padding-top:20px}dialog::before{content:"";po
 .savebar{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:0 -16px;padding:10px 16px max(14px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 #tips{padding-top:0}#tips .top{top:0;padding:20px 0 8px;margin:0 0 -8px}
 .first .link{text-decoration:underline}.first{gap:14px;margin-top:5vh}.first .main{min-height:54px;padding-inline:28px;font-size:18px;margin:8px 0 14px}.first>.hello{justify-self:stretch;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;border:0;background:var(--raise);border-radius:min(max(var(--r),6px),18px);padding:14px 16px;font-weight:400}.hello b{display:block;font-size:17px;font-weight:650}.hello small{display:block;font-size:15px;line-height:1.35;color:var(--soft);margin-top:2px}.hello .trio{display:grid;gap:5px;color:var(--act)}.hello .trio .i{width:21px;height:21px}
+.many{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;align-items:center;text-align:left;border:0;background:var(--raise);border-radius:min(max(var(--r),6px),16px);padding:12px 16px;font-weight:400}.many .i{width:26px;height:26px}.many b{display:block;font-weight:650}.many small{display:block;color:var(--soft);font-size:14.5px;line-height:1.35}
+.batch{display:flex;flex-direction:column;gap:16px;max-width:560px;margin-inline:auto}#bprog{display:grid;gap:8px}#bprog[hidden]{display:none}.same{background:var(--raise);border-radius:min(max(var(--r),6px),16px);padding:4px 16px}.same summary{cursor:pointer;font-weight:650;min-height:46px;display:flex;align-items:center;justify-content:space-between}.same summary::-webkit-details-marker{display:none}.same summary::after{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}.same[open] summary::after{transform:rotate(-135deg)}.same[open]{padding-bottom:16px}.same>*+*{margin-top:12px}.same #ball{width:100%;background:var(--bg);border:1.5px solid var(--soft)}.same .seg:has([aria-pressed]){background:var(--bg)}
+.same input,.same select{background-color:var(--bg)}.batchlist{list-style:none;margin:0;padding:0;display:grid}.chk{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid var(--line)}.chk .shot{padding:0;border:0;background:none;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;align-self:start;display:grid;gap:4px;min-height:0;padding-bottom:10px}.chk .ph,.chk .ph .pic{display:block;width:88px}.what{display:grid;gap:9px}.what .two{gap:9px}.what [data-f=name]{font-weight:650}
+.batch .savebar{margin:0 -16px;padding-bottom:10px}#view:has(.batch){padding-bottom:0}.batch .savebar button{width:100%}
+.lead{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}.lead>div{display:grid;gap:10px}
+.groups{background:var(--raise);border-radius:min(max(var(--r),6px),16px);overflow:hidden}.groups>*+*{border-top:1px solid var(--line)}.groups summary,.groups>button{list-style:none;cursor:pointer;width:100%;min-height:52px;padding:8px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) 10px;gap:12px;align-items:center;text-align:left}.groups summary::-webkit-details-marker{display:none}.groups>button{border-width:0;border-radius:0;background:none;grid-template-columns:minmax(0,1fr) auto}.groups>button:not(:first-child){border-top-width:1px}.groups b{font-size:16.5px;font-weight:550}.groups summary span{color:var(--soft);font-size:15.5px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.groups summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg) translate(-2px,-2px)}.groups [open]>summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+.inside{display:grid;gap:14px;padding:4px 16px 18px}.inside input,.inside select,.inside textarea,.inside>button,.inside .step{background-color:var(--bg)}
+.savebar.ends{display:flex;justify-content:space-between;align-items:center}.savebar.ends .main{min-width:140px}
 </style></head><body>
 <div id="app">
 <header><div class="in"><button id="brand" type="button" aria-label="Wardrobe, go to the start"><svg class="logo" viewBox="86 28 228 344" aria-hidden="true"><path d="M116 58q84-40 168 0M96 58h208v24H96zM108 82v244M292 82v244M98 326h204v18H98zM122 344v18M278 344v18M200 82v244M178 190v28M222 190v28"/></svg><h1>Wardrobe</h1></button><button id="help" type="button" data-a="guide" aria-label="How it works"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.700 2.700 0 1 1 4 2.400c-.9.500-1.300 1-1.300 2M12 16.800v.1"/></svg></button><button id="more" type="button" data-v="settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z"/></svg></button></div></header>
@@ -231,7 +239,7 @@ dialog{border-radius:16px 16px 0 0;padding-top:20px}dialog::before{content:"";po
 <dialog id="tips"><div id="tipbody"></div></dialog>
 <div id="wipe" aria-hidden="true"></div>
 <div id="toast" role="status" hidden></div>
-<input id="cam" type="file" accept="image/*" multiple hidden><input id="tag" type="file" accept="image/*" hidden><input id="one" type="file" accept="image/*" hidden><input id="restore" type="file" accept=".json,application/json" hidden>
+<input id="cam" type="file" accept="image/*" multiple hidden><input id="tag" type="file" accept="image/*" hidden><input id="one" type="file" accept="image/*" hidden><input id="many" type="file" accept="image/*" multiple hidden><input id="restore" type="file" accept=".json,application/json" hidden>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -547,16 +555,16 @@ function hear(said,known=[]){
 const pic=x=>`<span class="pic">${/^data:image\//.test(x.photo||'')?`<img src="${esc(x.photo)}" alt="" draggable="false">`:esc(x.category?label(x.category):'No photo')}</span>`;
 const sub=x=>[x.brand&&!x.name.toLowerCase().includes(x.brand.toLowerCase())?x.brand:'',x.size&&'Size '+x.size,x.fits==='no'&&"Doesn't fit"].filter(Boolean).map(esc).join(', ');
 const rail=`<svg viewBox="0 0 300 170" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 20h240"/>${[84,150,216].map((x,i)=>`<path transform="translate(${x} -81)" d="M-4 101a4 4 0 1 1 4 4v7${['M-8 112Q0 121 8 112L24 119 31 144 20 148 18 138V212H-18V138L-20 148-31 144-24 119Z','M-8 112Q0 128 8 112L15 116Q9 146 13 162L26 228Q0 236-26 228L-13 162Q-9 146-15 116ZM-13 162H13','M-8 112L0 132 8 112 23 119 29 196H19L18 150V236H-18V150L-19 196H-29L-23 119ZM0 132V236'][i]}"/>`).join('')}</svg>`;
-const LOGO=$('brand').innerHTML,NAME={laundry:'Laundry day',sort:'Sort',letgo:'Let go',settings:'Settings','set-look':'Appearance','set-sound':'Sounds','set-motion':'Motion'};
+const LOGO=$('brand').innerHTML,NAME={laundry:'Laundry day',batch:'New pieces',sort:'Sort',letgo:'Let go',settings:'Settings','set-look':'Appearance','set-sound':'Sounds','set-motion':'Motion'};
 const inSet=v=>v==='settings'||v.startsWith('set-');let cameFrom='closet';
-const back=()=>view.startsWith('set-')?'settings':view==='settings'?cameFrom:view==='sort'||view==='laundry'?'closet':'';
+const back=()=>view.startsWith('set-')?'settings':view==='settings'?cameFrom:['sort','laundry','batch'].includes(view)?'closet':'';
 function draw(){
   if(!ready)return;if(!view)view='closet';
   const to=back();$('brand').innerHTML=NAME[view]?(to?'<svg class="i back" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>':'')+`<h1>${NAME[view]}</h1>`:LOGO;$('brand').setAttribute('aria-label',to?`Back to ${NAME[to]||'Wardrobe'}`:'Wardrobe, go to the start');$('more').hidden=$('help').hidden=inSet(view);
   const g=here().filter(x=>x.status==='go').length;
   $('n-letgo').querySelector('b').textContent=g||'';
   for(const b of document.querySelectorAll('nav [data-v]'))b.dataset.v===(inSet(view)?'':view==='letgo'?'letgo':'closet')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  $('page').innerHTML=view==='laundry'?laundryPage():inSet(view)?setPage():view==='sort'?sortPage():view==='letgo'?goPage():closetPage();
+  $('page').innerHTML=view==='laundry'?laundryPage():view==='batch'?batchPage():inSet(view)?setPage():view==='sort'?sortPage():view==='letgo'?goPage():closetPage();
   if(view==='closet')tiles()}
 // Draw again without losing the place on the page or in the filter row.
 function stay(again){const v=$('view'),y=v.scrollTop,x=document.querySelector('.chips')?.scrollLeft||0,on=again||(document.activeElement?.dataset?.cat?`[data-cat="${document.activeElement.dataset.cat}"]`:'');draw();v.scrollTop=y;const c=document.querySelector('.chips');if(c)c.scrollLeft=x;if(on)document.querySelector(on)?.focus({preventScroll:true})}
@@ -616,7 +624,7 @@ const sfx=(()=>{
 /* ---------- Motion: every look uncovers the next page its own way ----------
    Kept safe for the eyes: one slow pass (PACE), no flashes, nothing covers and uncovers the whole screen,
    and tapping quickly gives plain fades instead. The new page is live underneath from the first moment. */
-const TABS=['closet','laundry','sort','letgo','settings','set-look','set-sound','set-motion'],PACE=950;
+const TABS=['closet','laundry','batch','sort','letgo','settings','set-look','set-sound','set-motion'],PACE=950;
 let at=null,clear=0,until=0;
 addEventListener('pointerdown',e=>{at=[e.clientX,e.clientY]},true);
 // The focus ring helps people who use a keyboard. After a tap, the browser would put it on the first button of every sheet, so it waits for Tab or an arrow key.
@@ -684,6 +692,7 @@ function backupDue(){ // only where clothes live on this device alone
   return n>=25||Date.now()-settings.backed>30*DAY?n:0}
 const banner=(a,art,t,d,x,l)=>`<div class="strip"><button data-a="${a}">${art}<span><b>${t}</b><small>${d}</small></span></button><button class="x" data-a="${x}" aria-label="${l}"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
 function nudge(){
+  const c=unchecked().length;if(c)return banner('check',GL.pen,`Check ${c} new ${c===1?'piece':'pieces'}`,'Add the brand, size and fit.','batchDone','They are fine as they are');
   if(PLACE&&PLACE!=='inapp'&&!settings.homeSkip)return banner('home','<img alt="" style="height:52px" src="icon-180.png">','Put Wardrobe on your phone',IOS?'Safari may clear clothes kept only here.':'It opens like any other app.','homeSkip','Hide this');
   const n=backupDue();if(n)return banner('backup',GL.up,'Back up your wardrobe',`${n} ${n===1?'piece is':'pieces are'} saved only on this device.`,'backLater','Remind me next week');
   const l=here().filter(x=>plain(x)&&!(x.tidied<0)&&(x.made||0)>(settings.linenSkip||0));if(!l.length)return'';
@@ -696,7 +705,7 @@ function closetPage(){
 <div class="tools"><div class="find"><svg class="i" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search your wardrobe" value="${esc(q)}"></div><select id="show" aria-label="Show">${[['all','Everything'],['keep','Keeping'],['maybe','Maybe'],['go','Letting go'],['','Not sorted'],['nofit',"Doesn't fit"],...(h.some(x=>x.seen)?[['unseen','Not worn lately']]:[])].map(([v,l])=>`<option value="${v}"${v===show?' selected':''}>${l}</option>`).join('')}</select></div><div class="chips" role="group" aria-label="Show these types. Pick as many as you like.">${['All',...cs].map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c==='All'?!cats.size:cats.has(c)}">${typeIcon(artOf(c))}<span>${esc(label(c))}</span><small>${total(c==='All'?h:h.filter(x=>x.category===c))}</small></button>`).join('')}<button class="newchip" data-a="types">${typeIcon('M4 20l1-4.500L16 4.500 19.500 8 8.500 19zM13.500 7l3.500 3.500')}<span>Add or rename</span></button></div>${cats.size?`<div class="showing" role="status"><span>Showing ${cats.size===1?'only '+esc(label([...cats][0])):cats.size+' types'}</span><button data-cat="All">Show all</button></div>`:''}<div class="grid" id="grid"></div>`}
 function tiles(){const g=$('grid');if(!g)return;const w=q.toLowerCase().split(/\s+/).filter(Boolean);
   const l=here().filter(x=>(!cats.size||cats.has(x.category))&&(show==='all'||(show==='nofit'?x.fits==='no':show==='unseen'?!x.seen||(Date.now()-new Date(x.seen+'T12:00'))/864e5>60:(x.status||'')===show))&&w.every(k=>[x.name,x.brand,x.color,x.size,x.notes,label(x.category||''),x.place].join(' ').toLowerCase().includes(k)));
-  g.innerHTML=l.map(x=>`<div class="cell"><button class="tile" data-open="${esc(x.id)}">${pic(x)}${x.status==='keep'?'':`<span class="tag ${esc(x.status)}"><i style="display:block;font-style:normal">${ST[x.status]||'To sort'}</i></span>`}<b>${esc(x.name||'Unnamed')}</b><small>${sub(x)}</small></button>${many(x)>1||x.category==='Underwear & socks'?stepper(many(x),x.id,'How many '+(x.name||'')):''}</div>`).join('')||(cats.size||show!=='all'?`<div class="none"><p class="soft">Nothing matches${q?' here':''}.</p><button data-a="showAll">${q?'Search everything':'Show everything'}</button></div>`:'<p class="soft">Nothing matches.</p>')}
+  g.innerHTML=l.map(x=>`<div class="cell"><button class="tile" data-open="${esc(x.id)}">${pic(x)}${x.status==='keep'?'':`<span class="tag ${esc(x.status)}"><i style="display:block;font-style:normal">${ST[x.status]||'To sort'}</i></span>`}<b>${esc(x.name||(x.raw?'New piece':'Unnamed'))}</b><small>${sub(x)}</small></button>${many(x)>1||x.category==='Underwear & socks'?stepper(many(x),x.id,'How many '+(x.name||'')):''}</div>`).join('')||(cats.size||show!=='all'?`<div class="none"><p class="soft">Nothing matches${q?' here':''}.</p><button data-a="showAll">${q?'Search everything':'Show everything'}</button></div>`:'<p class="soft">Nothing matches.</p>')}
 function sortPage(){
   const l=todo(),x=l.find(i=>!skipped.has(i.id))||(skipped.clear(),l[0]);
   if(!x)return`<div class="empty">${rail}<h2>${items.size?'Everything is sorted':'Nothing to sort yet'}</h2><p>${items.size?'Add the next pile, or see what is ready to leave.':'Add some clothes and decide on them here, one at a time.'}</p><div class="row"><button class="main" data-a="add">Add clothes</button>${items.size?'<button data-v="letgo">See what goes</button>':''}</div></div>`;
@@ -713,6 +722,52 @@ function decide(id,st){const old=items.get(id);if(!old)return;sfx();change(id,{s
   $('page').addEventListener('pointermove',e=>{if(!s||e.pointerId!==s.p)return;const d=s.dx=e.clientX-s.x;s.c.style.transform=`translateX(${d}px) rotate(${d/24}deg)`;s.c.querySelector('.k').style.opacity=Math.min(1,Math.max(0,d/95));s.c.querySelector('.g').style.opacity=Math.min(1,Math.max(0,-d/95))});
   $('page').addEventListener('pointerup',end);$('page').addEventListener('pointercancel',end)}
 const maps=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s+(settings.zip?' near '+settings.zip:' near me'));
+/* ---------- Many photos at once ---------- One piece in each photo. Every piece is saved right away, then cut out and named one by one while the person fills in the rest.
+   raw: the photo has not been looked at yet. check: not checked by the person yet. picked: a type they chose. auto: the name the app gave, so it can change with the type.
+   All of it is kept with the piece, so closing the app in the middle loses nothing. */
+const files=new Map(),seen=new Map(),unchecked=()=>all().filter(x=>x.check&&!x.gone),waiting=()=>all().filter(x=>x.raw&&!x.gone);let working=false,getting=0;
+async function addBatch(list){
+  list=list.filter(f=>/^image\//.test(f.type)||/\.(?:jpe?g|png|heic|heif|webp)$/i.test(f.name));if(!list.length)return;if(list.length===1){if(!$('sheet').open)addSheet();return onePhoto(list[0])}
+  const now=Date.now();let bad=0;getting=list.length;if($('sheet').open)$('sheet').close();tool().then(f=>f.learn()).catch(()=>{});view='batch';$('view').scrollTop=0;draw();
+  for(const[i,f]of list.entries()){try{const c=await small(f),x={id:uid(),made:now+i,name:'',category:'Other',brand:'',color:'',size:'',fits:'',status:'',way:'donate',place:'',notes:'',gone:false,n:1,photo:crop(c),tidied:0,raw:1,check:1};c.width=0;files.set(x.id,f);save(x);if(view==='batch')$('rows')?.insertAdjacentHTML('beforeend',row(x))}catch{bad++}getting--;progress()}
+  if(bad)toast(`${bad} ${bad===1?'photo':'photos'} could not be opened. The rest are here.`,null,12000);
+  work()}
+async function work(){
+  if(working)return;working=true;let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch{}
+  for(let x;x=waiting()[0];){progress();await lookAt(x.id).catch(()=>{const y=items.get(x.id);if(y?.raw)change(y.id,{raw:0,...named(y)})});files.delete(x.id);patch(x.id);if(view==='closet'&&!$('sheet').open)tiles()}
+  working=false;progress();lock?.release().catch(()=>{})}
+async function lookAt(id){
+  const was=items.get(id).photo;let c,r;const f=files.get(id);if(f)try{c=await small(f)}catch{}
+  if(!c){const i=new Image();i.src=was;await i.decode();c=paint(i,0,0,i.naturalWidth,i.naturalHeight,1500)}
+  try{r=await studio(c)}catch{r={why:'error'}}const g=await see(c,r).catch(()=>null);c.width=0;
+  const y=items.get(id);if(!y)return;if(g)seen.set(id,g);const bd=myBack();
+  change(id,{raw:0,...(y.photo!==was?{}:r.layer?{photo:merge(r.layer,bd),tidied:2,bd,cut:pack(r.layer)}:{tidied:r.why==='error'?0:-1}),...named(y)})}
+// The type, name and color the app can work out, leaving alone whatever the person has filled in.
+function named(y){
+  const g=seen.get(y.id),keep=draft,d={text:'',type:y.picked,see:g};draft=d;const f=facts(d);draft=keep;const category=y.picked||f.category||y.category,o={category};
+  if(!y.name||y.name===y.auto)o.name=o.auto=f.name||(category==='Other'?'New piece':label(category));if(!y.color&&f.color)o.color=f.color;return o}
+const left2=()=>{const l=unchecked(),n=l.filter(x=>x.raw).length;return getting?`Getting ${getting} ${getting===1?'photo':'photos'} ready…`:n?`Working on ${l.length-n+1} of ${l.length}. You can start filling things in.`:''};
+function progress(){if(view!=='batch'||!$('bprog'))return;const l=unchecked(),n=l.filter(x=>x.raw).length,t=left2();$('bprog').hidden=!t;$('bsay').textContent=t;$('bbar').style.width=(getting?0:Math.round(100*(l.length-n)/(l.length||1)))+'%';$('bdone').textContent=`Done with all ${l.length}`;$('ball').textContent=`Fill in all ${l.length}`}
+const row=x=>`<li class="chk" data-id="${esc(x.id)}"><button class="shot" data-open="${esc(x.id)}" aria-label="More about ${esc(x.name||'this piece')}"><span class="ph">${pic(x)}</span>More</button><div class="what"><input data-f="name" aria-label="Item" value="${esc(x.name)}" placeholder="${x.raw?'Looking at the photo…':'What is it?'}"><select data-btype aria-label="Type">${CATS.map(c=>`<option value="${esc(c)}"${c===x.category?' selected':''}>${esc(label(c))}</option>`).join('')}</select><div class="two"><label>Brand<input data-f="brand" list="brands" autocomplete="off" value="${esc(x.brand)}"></label><label>Size<input data-f="size" autocomplete="off" value="${esc(x.size)}"></label></div><div class="lab own mark" role="group" aria-label="Does it fit?"><span>Fits?</span><div class="seg">${[['yes','Yes'],['no','No']].map(([v,l])=>`<button data-bfit="${v}" aria-pressed="${x.fits===v}">${l}</button>`).join('')}</div></div></div></li>`;
+function patch(id){ // new facts on one card, without touching a box someone is typing in
+  const x=items.get(id),li=view==='batch'&&document.querySelector(`.chk[data-id="${id}"]`);if(!x||!li)return;li.querySelector('.ph').innerHTML=pic(x);
+  for(const k of['name','brand','size']){const i=li.querySelector(`[data-f=${k}]`);if(i!==document.activeElement)i.value=x[k]||'';if(k==='name')i.placeholder=x.raw?'Looking at the photo…':'What is it?'}
+  li.querySelector('[data-btype]').value=x.category;for(const b of li.querySelectorAll('[data-bfit]'))b.setAttribute('aria-pressed',b.dataset.bfit===x.fits)}
+function batchPage(){
+  const l=unchecked(),t=left2();if(!l.length&&!getting)return`<div class="empty"><h2>Nothing left to check</h2><p>Every piece is in your wardrobe.</p><div class="row"><button class="main" data-a="many">Add many photos</button><button data-v="closet">See my wardrobe</button></div></div>`;
+  const seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-ball="${k}" data-val="${v}" aria-pressed="false">${n}</button>`).join('')}</div>`,n=l.filter(x=>x.raw).length;
+  return`<div class="batch"><div id="bprog"${t?'':' hidden'}><p class="soft" id="bsay" role="status">${t}</p><div class="bar"><i id="bbar" style="width:${Math.round(100*(l.length-n)/(l.length||1))}%"></i></div></div>
+<p class="soft">They are saved. Add what a photo can’t show, and fix anything that looks wrong.</p>
+<details class="same" open><summary>Same for all of them?</summary><div class="two"><label>Brand<input id="b-brand" list="brands" autocomplete="off"></label><label>Size<input id="b-size" autocomplete="off"></label></div><label>Type<select id="b-type"><option value="">Go by each photo</option>${CATS.map(c=>`<option value="${esc(c)}">${esc(label(c))}</option>`).join('')}</select></label><div class="lab own mark"><span>Do they fit?</span>${seg('fits',[['yes','Yes'],['no','No']])}</div><div class="lab own mark"><span>Keep them?</span>${seg('status',[['keep','Keep'],['maybe','Maybe'],['go','Let go']])}</div><button id="ball" data-a="fillAll">Fill in all ${l.length}</button></details>
+<datalist id="brands">${top(all(),'brand',12).map(b=>`<option value="${esc(b)}">`).join('')}</datalist><ul class="batchlist" id="rows">${l.map(row).join('')}</ul><div class="savebar"><button class="main" id="bdone" data-a="batchDone">Done with all ${l.length}</button></div></div>`}
+// One answer for the whole batch: a type goes to every piece, the rest only fills boxes that are still empty.
+function fillAll(){
+  const p={brand:$('b-brand').value.trim(),size:$('b-size').value.trim(),fits:'',status:''},type=$('b-type').value,l=unchecked(),old=l.map(x=>({...x}));for(const b of document.querySelectorAll('[data-ball][aria-pressed=true]'))p[b.dataset.ball]=b.dataset.val;
+  if(p.brand&&!p.size)Object.assign(p,split(p.brand,p));let n=0;
+  for(const x of l){const o={};for(const k in p)if(p[k]&&!x[k])o[k]=p[k];if(type&&type!==x.category||type&&!x.picked)Object.assign(o,{picked:type,category:type},x.raw?{}:named({...x,picked:type}));if(Object.keys(o).length){change(x.id,o);patch(x.id);n++}}
+  toast(n?`Filled in ${n} ${n===1?'piece':'pieces'}`:'Nothing to fill in. Type a brand or size first.',n?()=>{for(const x of old){const y=items.get(x.id);if(y)change(x.id,{brand:x.brand,size:x.size,fits:x.fits,status:x.status,picked:x.picked||'',...(x.raw&&!y.raw?named({...y,picked:x.picked||'',name:y.name===y.auto?'':y.name}):{category:x.category,name:x.name,auto:x.auto||''})});patch(x.id)}toast('Put back as it was')}:null,12000)}
+// "Old Navy size 32 30, they fit" said into the Brand box goes to the right boxes.
+function split(v,x){const r=hear(v,known());return r.brand&&(r.size||r.fits)?{brand:r.brand,...(r.size&&!x.size?{size:r.size}:{}),...(r.fits&&!x.fits?{fits:r.fits}:{})}:{}}
 function goPage(){
   const l=here().filter(x=>x.status==='go'),d=all().filter(x=>x.gone);
   if(!l.length&&!d.length)return`<div class="empty">${rail}<h2>Nothing to let go yet</h2><p>When you choose “Let go” on something, it waits here until it has left the house.</p></div>`;
@@ -725,7 +780,7 @@ function goPage(){
 const STEP_ART=['<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/>','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>','<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>'];
 function guide(){
   const steps=[['Take a photo','Tap + and lay one piece flat on a plain floor or bed, in daylight. The app clears away the background and works out the type and color.'],['Say the brand and size',(micOK?'Tap the mic and say':'Tap the box, then the mic on your keyboard, and say')+' “Old Navy, size 32 30.” Those are the things a photo can’t show. If the type or color is off, one tap fixes it.'],['Find it any time','Every piece is in your Wardrobe with its photo and size. Search by name, brand, color or place.']];
-  const extras=[['Where it is kept','Type a place, like Top drawer, when you add a piece. Search for that place later to see everything in it.'],['Let go','Tap Sort on new pieces to choose Keep, Maybe or Let go. The Let go tab holds them until they have left the house.'],['Laundry day','Tap what is in the wash. After a few loads, choose “Not worn lately” in your Wardrobe to see what you never wear.'],...(photoAI?[['A whole pile','Take one photo of several things and Claude lists them for you.']]:[])];
+  const extras=[['Many at once','Take one photo of each piece in your Camera app. Then tap +, Add many photos at once, and pick them all.'],['Where it is kept','Type a place, like Top drawer, when you add a piece. Search for that place later to see everything in it.'],['Let go','Tap Sort on new pieces to choose Keep, Maybe or Let go. The Let go tab holds them until they have left the house.'],['Laundry day','Tap what is in the wash. After a few loads, choose “Not worn lately” in your Wardrobe to see what you never wear.'],...(photoAI?[['A whole pile','Take one photo of several things and Claude lists them for you.']]:[])];
   sheet(head('How it works')+`<ol class="steps">${steps.map(([t,d],i)=>`<li><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${STEP_ART[i]}</svg><div><b>${i+1}. ${t}</b><p>${d}</p></div></li>`).join('')}</ol><div class="seg"><button data-a="tipsPhoto">Photo tips</button><button data-a="tipsFold">How to fold</button></div><details class="extras"><summary>Extras, only if you want them</summary>${extras.map(([t,d])=>`<p><b>${t}.</b> ${d}</p>`).join('')}</details>${items.size?'<button class="main" data-a="guided">Got it</button>':'<button class="main" data-a="firstPiece">Add your first piece</button>'}`)}
 /* ---------- Tips ---------- How to take a good photo and how to fold each type. They open on top of whatever is open, so nothing typed is lost. */
 const SHAPE={ // line drawings on a 60 by 60 square
@@ -760,7 +815,7 @@ const LINEUP=[['tee','Tops','Sleeves out, collar at the top'],['long','Sweatshir
 function tips(tab,type){
   const t=$('tips');$('tipbody').innerHTML=`<div class="top"><h2>${tab==='fold'?'How to fold':'Photo tips'}</h2><button data-a="tipsDone">Close</button></div><div class="seg" role="group" aria-label="Tips"><button data-tab="photo" aria-pressed="${tab!=='fold'}">Photos</button><button data-tab="fold" aria-pressed="${tab==='fold'}">Folding</button></div>`+(tab==='fold'?
     `<p class="soft">Fold everything to about the same size and stand it up in a row, so you can see each piece. If the care tag says something else, go by the tag.</p><div class="care">${Object.entries(CARE).map(([c,[word,sets,more]])=>`<details name="care" data-care="${esc(c)}"${c===type?' open':''}><summary>${typeIcon(artOf(c))}<b>${esc(label(c))}</b><span class="soft">${word}</span></summary>${sets.map(([h,k])=>`${h?`<h4>${h}</h4>`:''}<ol class="figs">${FOLDS[k].map(([f,l,a,say],i)=>`<li>${figure(f,l,a)}<p><b>${i+1}.</b> ${say}</p></li>`).join('')}</ol>`).join('')}${more?`<p>${more}</p>`:''}</details>`).join('')}</div>`:
-    `<ul class="steps few">${PHOTO.map(([h,d,p])=>`<li>${typeIcon(p)}<div><b>${h}</b><p>${d}</p></div></li>`).join('')}</ul><h3>How to line it up</h3><ul class="figs line">${LINEUP.map(([k,h,d])=>`<li>${figure(k,'',[],true)}<p><b>${h}</b>${d}</p></li>`).join('')}</ul>`);
+    `<ul class="steps few">${PHOTO.map(([h,d,p])=>`<li>${typeIcon(p)}<div><b>${h}</b><p>${d}</p></div></li>`).join('')}</ul><h3>Doing a lot at once?</h3><ol class="steps2"><li>Put your phone on a stand, pointing straight down.</li><li>In your Camera app, take one photo of each piece. Keep pieces with the same brand or size together.</li><li>Here, tap +, then <b>Add many photos at once</b>, and pick them all.</li></ol><h3>How to line it up</h3><ul class="figs line">${LINEUP.map(([k,h,d])=>`<li>${figure(k,'',[],true)}<p><b>${h}</b>${d}</p></li>`).join('')}</ul>`);
   if(!t.open)t.showModal();t.scrollTop=0;t.querySelector('details[open]')?.scrollIntoView({block:'start'})}
 function sheet(h){$('body').innerHTML=h;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
 const head=t=>`<div class="top"><h2>${t}</h2><button data-a="close">Close</button></div>`;
@@ -785,12 +840,12 @@ async function bringBack(v){
     if(!d.see||!d.layer){const i=new Image();i.src=v.raw;try{await i.decode()}catch{return}if(d!==draft)return;heard();return develop(d,paint(i,0,0,i.naturalWidth,i.naturalHeight,1500),v.raw)}}
   if(d===draft)heard()}
 // The page was closed or reloaded in the middle of adding, for example while the camera was open: go straight back to it.
-function resume(){const v=left();if(v?.open&&Date.now()-v.at<6*36e5&&!$('home')&&!$('sheet').open)addSheet()}
+function resume(){if(all().some(x=>x.raw&&!x.gone))work();const v=left();if(v?.open&&Date.now()-v.at<6*36e5&&!$('home')&&!$('sheet').open)addSheet()}
 addEventListener('pagehide',()=>{if(draft&&$('said'))stash()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&draft&&$('said'))stash()});
 const marks=(f,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-mark="${f}" data-val="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
 function addSheet(){
   const was=left();shots=[];draft={photo:'',text:''};tool().then(f=>f.learn()).catch(()=>{});const last=all().at(-1);
-  sheet(`<div class="top"><h2>${run?'Laundry day':'Add a piece'}</h2><button data-a="${run?'finish':'close'}">${run?(run.n?`Finish (${run.n})`:'Finish'):'Close'}</button></div>`+tabs(1)+(was?`<div class="kept"><span>Your unfinished piece is back.</span><button class="link" data-a="startOver">Start over</button></div>`:cleared?`<div class="kept"><span>Cleared.</span><button class="link" data-a="startBack">Undo</button></div>`:'')+`<button class="snap" id="snap" data-a="onephoto">${cameraIcon}<span>Take a photo</span><small>Lay it flat on a plain floor or bed, in daylight, with space around it.</small></button><button class="link tip" data-a="tipsPhoto">How to take a good photo</button><div class="shotbar" id="shotbar" role="status"></div>
+  sheet(`<div class="top"><h2>${run?'Laundry day':'Add a piece'}</h2><button data-a="${run?'finish':'close'}">${run?(run.n?`Finish (${run.n})`:'Finish'):'Close'}</button></div>`+tabs(1)+(was?`<div class="kept"><span>Your unfinished piece is back.</span><button class="link" data-a="startOver">Start over</button></div>`:cleared?`<div class="kept"><span>Cleared.</span><button class="link" data-a="startBack">Undo</button></div>`:'')+`<button class="snap" id="snap" data-a="onephoto">${cameraIcon}<span>Take a photo</span><small>Lay it flat on a plain floor or bed, in daylight, with space around it.</small></button><button class="many" data-a="many"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V4h13v13h-3M4 7h13v13H4zM4 16l4-4 3 3 2-2 4 4"/></svg><span><b>Add many photos at once</b><small>One piece in each photo. Take them first, then pick them all.</small></span></button><button class="link tip" data-a="tipsPhoto">How to take a good photo</button><div class="shotbar" id="shotbar" role="status"></div>
 <div class="lab"><label for="said">Brand and size</label><p class="soft" id="how" style="font-weight:400">The photo fills in the type and color. ${how()} For example, “Old Navy, size 32 30.”${run?.kind==='laundry'?' It counts as Keep and fits, since you wear it.':''}</p><div class="say"><textarea id="said" rows="3" autocapitalize="sentences"></textarea>${micOK?`<button class="mic main" id="mic" data-a="mic" aria-label="Speak">${micIcon}</button>`:''}</div></div>
 <div class="ideas">${last?.name?`<button data-a="same">Same as last: ${esc(last.name)}</button>`:''}${photoAI?'<button data-a="tag">Read the tag</button>':''}</div>
 <div class="got" id="got" role="status"></div><div class="ideas" id="ideas"></div>
@@ -836,14 +891,14 @@ function listen(){
   r.start();$('mic').classList.add('on');$('mic').setAttribute('aria-label','Stop listening')}catch{rec=null;micOK=false;$('mic')?.remove();$('how').textContent=how()}}
 function pileSheet(msg){if(draft&&$('said'))stash(false);draft=null;shots=[];sheet(head('Add a pile')+tabs(2)+`${msg?`<p class="err" role="alert">${esc(msg)}</p>`:''}<p>Lay out 5 to 10 things so each one shows. Claude lists them for you, using your own Claude plan. Up to 4 photos at a time.</p><button class="snap" data-a="photo">${cameraIcon}<span>Take or choose photos</span></button>`)}
 async function gotPhotos(files){
-  if(!files.length)return;if(!photoAI){addSheet();return onePhoto(files[0])}
+  if(!files.length)return;if(!photoAI)return addBatch(files);
   sheet(head('Reading your photo')+'<div class="work"></div><p>Getting the picture ready…</p>');
   const mine=[];try{for(const f of files.slice(0,4))mine.push(await small(f))}catch{return pileSheet('That picture could not be opened. Try a JPEG or PNG, or take a new photo.')}
   if(!$('sheet').open)return;shots=mine;readPhotos()}
 async function onePhoto(f){
   const id=cur,d=draft;let c;try{c=await small(f)}catch{return toast('That picture could not be opened')}
   const raw=crop(c);
-  if(id){change(id,{photo:raw,tidied:0,bd:'',cut:''});if(cur===id)edit(id);return tidy(id,c)}
+  if(id){change(id,{photo:raw,tidied:0,bd:'',cut:'',raw:0});if(cur===id)edit(id);return tidy(id,c)}
   if(!d||d!==draft)return;
   d.photo=d.raw=raw;d.layer=null;d.cut=undefined;d.bd='';snap(d);$('shotbar').innerHTML='<span class="soft">Looking at your photo…</span>';d.see=null;d.color='';heard();
   return develop(d,c,raw)}
@@ -942,14 +997,23 @@ function dropType(n){
   const was=mine(),ids=all().filter(x=>x.category===n).map(x=>x.id);saveSettings({types:was.filter(t=>t.n!==n)});for(const id of ids)change(id,{category:'Other'});cats.delete(n);
   typesSheet(ids.length?`${n} removed. Its clothes are in ${label('Other')}.`:`${n} removed.`,()=>{saveSettings({types:was});for(const id of ids)if(items.get(id)?.category==='Other')change(id,{category:n});typesSheet(`${n} is back.`)})}
 const FL=(f,l,x,p='')=>`<label>${l}<input id="e-${f}" data-f="${f}" value="${esc(x[f])}" placeholder="${p}"></label>`;
+// One piece. What people change most is in view. The rest is in groups that show what is in them, so there is no need to open them to know.
+let openGroup='';
+const GROUPS={type:['Type and color',x=>[label(x.category),x.color].filter(Boolean).join(', ')],photo:['Photo',x=>!x.photo?'None yet':backOf(x)?BACKS[backOf(x)][0]:'No backdrop'],place:['Where and how many',x=>[x.place,many(x)>1||!x.place?many(x)+' owned':''].filter(Boolean).join(', ')],notes:['Notes',x=>x.notes||'None']};
+const sums=()=>{const x=items.get(cur);if(x)for(const e of document.querySelectorAll('[data-sum]'))e.textContent=GROUPS[e.dataset.sum][1](x)};
 function edit(id){
-  const x=items.get(id);if(!x)return;cur=id;
+  const x=items.get(id);if(!x)return;if(cur!==id)openGroup='';cur=id;
   const seg=(f,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-set="${f}" data-val="${v}" aria-pressed="${(x[f]||'')===v}">${l}</button>`).join('')}</div>`;
-  sheet(head('Item details')+`<div class="row" style="flex-wrap:nowrap"><div style="width:130px;flex:none">${pic(x)}</div><div style="display:grid;gap:8px"><button data-a="onephoto">${x.photo?'Change photo':'Add photo'}</button></div></div>${x.photo?`<div class="lab" id="backlab"><span>${plain(x)?'Add a backdrop':'Backdrop'}</span>${picks(backOf(x))}</div>`:''}
-${FL('name','What is it?',x,'Navy hoodie')}<div class="two"><label>Type${typePick('e-category',x.category,'data-f="category"')}</label>${FL('size','Size',x)}${FL('brand','Brand',x)}${FL('color','Color',x)}</div><div id="typebox"></div>${FL('place','Where it is kept (optional)',x,'Top drawer')}<button class="link tip" data-a="tipsFold">How to fold or store it</button>${x.seen?`<p class="soft">Worn ${x.wears||1} ${x.wears>1?'times':'time'}, last on ${new Date(x.seen+'T12:00').toLocaleDateString()}.</p>`:''}
-<div class="lab own"><span>How many do you own?</span><span id="count">${stepper(many(x),id)}</span></div>
-<div class="lab">Does it fit?${seg('fits',[['yes','Yes'],['no','No'],['','Not sure']])}</div><div class="lab">What happens to it?${seg('status',[['keep','Keep'],['maybe','Maybe'],['go','Let go']])}</div>
-<label>Notes<textarea id="e-notes" data-f="notes" rows="2">${esc(x.notes)}</textarea></label><div class="row" style="justify-content:space-between"><button class="link go" data-del="${esc(id)}">Remove</button><button class="main" data-a="close">Done</button></div>`)}
+  const group=(k,h)=>`<details name="piece" data-group="${k}"${openGroup===k?' open':''}><summary><b>${GROUPS[k][0]}</b><span data-sum="${k}">${esc(GROUPS[k][1](x))}</span></summary><div class="inside">${h}</div></details>`;
+  sheet(head('Item details')+`<div class="lead">${pic(x)}<div>${FL('name','Item',x,'Navy hoodie')}${FL('brand','Brand',x)}</div></div><div class="two">${FL('size','Size',x)}<div class="lab" role="group" aria-label="Does it fit?">Does it fit?${seg('fits',[['yes','Yes'],['no','No']])}</div></div>
+<div class="lab" role="group" aria-label="Keep it?">Keep it?${seg('status',[['keep','Keep'],['maybe','Maybe'],['go','Let go']])}</div>
+<div class="groups">${group('type',`<div class="two"><label>Type${typePick('e-category',x.category,'data-f="category"')}</label>${FL('color','Color',x)}</div><div id="typebox"></div>`)}
+${group('photo',`${x.photo?`<div class="lab" id="backlab"><span>${plain(x)?'Add a backdrop':'Backdrop'}</span>${picks(backOf(x))}</div>`:''}<button data-a="onephoto">${x.photo?'Change photo':'Add photo'}</button>`)}
+${group('place',`${FL('place','Where is it kept?',x,'Top drawer')}<div class="lab own"><span>How many do you own?</span><span id="count">${stepper(many(x),id)}</span></div>${x.seen?`<p class="soft">Worn ${x.wears||1} ${x.wears>1?'times':'time'}, last on ${new Date(x.seen+'T12:00').toLocaleDateString()}.</p>`:''}`)}
+${group('notes',`<textarea id="e-notes" data-f="notes" rows="3" aria-label="Notes">${esc(x.notes)}</textarea>`)}
+<button data-a="tipsFold"><b>How to fold or store it</b><i class="go-on"></i></button></div>
+<div class="savebar ends"><button class="link go" data-del="${esc(id)}">Remove</button><button class="main" data-a="close">Done</button></div>`)}
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.group;if(k)openGroup=e.target.open?k:openGroup===k?'':openGroup},true);
 /* ---------- Spreadsheet: a real .xlsx built here, one tab per kind of clothing ---------- */
 const xml=v=>String(v??'').replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function zip(files){
@@ -983,7 +1047,7 @@ const SET={ // [key, title, choices as [value, name, what it does], note]
   'set-motion':['motion',[['simple','Normal','A quick, plain fade between pages'],['themed','Themed','Curtains, barn doors and sweeps, in turn'],['none','None','Pages change at once']],'If your phone is set to Reduce Motion, the app always uses None.']};
 const chosen={sound:()=>settings.sound===false?'off':settings.sound===true?'on':settings.sound||'on',motion:()=>settings.motion||'simple'};
 const glyph=(c,p)=>`<span class="ic" style="background:${c}"><svg class="i" viewBox="0 0 24 24">${p}</svg></span>`;
-const GL={types:glyph('#8a5a2b','<path d="M4 4h8l8.500 8.500-8 8L4 12zM8.500 8.500h.01"/>'),home:glyph('#33557a','<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M12 8v6M9 11h6"/>'),linen:glyph('#5f7352','<path d="M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M8.500 8v.01"/>'),look:glyph('#7a4fb0','<path d="M9 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-6-3q-3 3-6 0z"/>'),sound:glyph('#c2334d','<path d="M4 9v6h4l5 4V5L8 9zM16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>'),motion:glyph('#1f7a4d','<path d="M3 8h11M3 12h8M3 16h11M15 7l5 5-5 5"/>'),sheet:glyph('#1d6f42','<path d="M4 4h16v16H4zM4 9.500h16M4 15h16M10 4v16"/>'),up:glyph('#4c5a68','<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>'),down:glyph('#4c5a68','<path d="M12 4v11M8 11l4 4 4-4M5 13v7h14v-7"/>')};
+const GL={pen:glyph('#33557a','<path d="M4 20l1-4.500L16 4.500 19.500 8 8.500 19zM13.500 7l3.500 3.500"/>'),types:glyph('#8a5a2b','<path d="M4 4h8l8.500 8.500-8 8L4 12zM8.500 8.500h.01"/>'),home:glyph('#33557a','<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M12 8v6M9 11h6"/>'),linen:glyph('#5f7352','<path d="M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M8.500 8v.01"/>'),look:glyph('#7a4fb0','<path d="M9 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-6-3q-3 3-6 0z"/>'),sound:glyph('#c2334d','<path d="M4 9v6h4l5 4V5L8 9zM16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>'),motion:glyph('#1f7a4d','<path d="M3 8h11M3 12h8M3 16h11M15 7l5 5-5 5"/>'),sheet:glyph('#1d6f42','<path d="M4 4h16v16H4zM4 9.500h16M4 15h16M10 4v16"/>'),up:glyph('#4c5a68','<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>'),down:glyph('#4c5a68','<path d="M12 4v11M8 11l4 4 4-4M5 13v7h14v-7"/>')};
 const setRow=(attr,ic,name,val='',more=true)=>`<button ${attr}>${ic}<span class="t">${name}</span>${val?`<span class="v">${esc(val)}</span>`:''}${more?'<i class="go-on"></i>':''}</button>`;
 function setPage(){
   const now=k=>{const[key,l]=SET[k],v=chosen[key]();return l.find(x=>x[0]===v)?.[1]||''},files=dl||!window.claude;
@@ -1002,7 +1066,7 @@ function change(id,p){const x=items.get(id);if(x)save({...x,...p})}
 
 
 const acts={
-  add:()=>addSheet(),guide,startOver(){stash();const v=saved('draft')||'';forget();cleared=v;addSheet()},startBack(){if(cleared)remember('draft',cleared);cleared='';addSheet()},tipsPhoto:()=>tips('photo'),tipsFold:()=>tips('fold',items.get(cur)?.category),tipsDone:()=>$('tips').close(),guided(){saveSettings({guided:true});$('sheet').open?$('sheet').close():draw()},firstPiece(){saveSettings({guided:true});addSheet()},toLaundry(){$('sheet').close();go('laundry')},pile:()=>pileSheet(),close:()=>$('sheet').close(),photo:()=>$('cam').click(),onephoto:()=>$('one').click(),restore:()=>$('restore').click(),mic:listen,
+  add:()=>addSheet(),guide,startOver(){stash();const v=saved('draft')||'';forget();cleared=v;addSheet()},startBack(){if(cleared)remember('draft',cleared);cleared='';addSheet()},tipsPhoto:()=>tips('photo'),tipsFold:()=>tips('fold',items.get(cur)?.category),tipsDone:()=>$('tips').close(),guided(){saveSettings({guided:true});$('sheet').open?$('sheet').close():draw()},firstPiece(){saveSettings({guided:true});addSheet()},toLaundry(){$('sheet').close();go('laundry')},pile:()=>pileSheet(),close:()=>$('sheet').close(),photo:()=>$('cam').click(),onephoto:()=>$('one').click(),many:()=>$('many').click(),fillAll,check:()=>go('batch'),batchDone(){const l=unchecked();for(const x of l)change(x.id,{check:0});if(view==='batch')go('closet');else draw();toast(`${l.length} ${l.length===1?'piece':'pieces'} checked`,()=>{for(const x of l)change(x.id,{check:1});draw()})},restore:()=>$('restore').click(),mic:listen,
   same(){const x=all().at(-1);if(x){$('said').value=line(x);heard()}},tag:()=>$('tag').click(),finish:endRun,washNew:()=>startRun({kind:'laundry'}),
   save(){const x=keepDraft();if(run)return endRun();$('sheet').close();toast('Saved '+x.name,()=>{drop(x.id);draw()})},
   saveNext(){const x=keepDraft();addSheet();$('got').innerHTML=`<span><i style="display:block;font-style:normal">Saved: <b>${esc(x.name)}</b></i></span>`;$('one').click()},
@@ -1034,14 +1098,16 @@ document.addEventListener('click',e=>{
   if(d.cat){if(d.cat==='All')cats.clear();else if(!cats.delete(d.cat))cats.add(d.cat);return stay()}
   if(d.step){const id=d.for,go=x=>Math.min(99,Math.max(1,many(x)+Number(d.step)));
     if(!id){if(draft){draft.n=go(draft);soon();$('count').innerHTML=stepper(draft.n,'')}return}
-    const x=items.get(id);if(!x)return;change(id,{n:go(x)});if(cur===id){$('count').innerHTML=stepper(many(items.get(id)),id);return}return stay(`[data-for="${id}"][data-step="${d.step}"]`)}
+    const x=items.get(id);if(!x)return;change(id,{n:go(x)});if(cur===id){$('count').innerHTML=stepper(many(items.get(id)),id);sums();return}return stay(`[data-for="${id}"][data-step="${d.step}"]`)}
   if(d.open)return edit(d.open);if(d.tab)return tips(d.tab,items.get(cur)?.category||(draft&&facts(draft).category));
   if(d.a)return acts[d.a]?.();
   if(d.art){artSet=true;return setArt(d.art)}if(d.tdel)return dropType(d.tdel);if(d.ptype)return pickType(d.ptype);if(d.linen)return void linenOne(b);if('bd'in d)return pickBack(d.bd);
   if(d.fit){const x=items.get(b.closest('.sort').dataset.id);change(x.id,{fits:x.fits===d.fit?'':d.fit});return draw()}
   if(d.st)return decide(b.closest('.sort').dataset.id,d.st)
   if(d.mark){if(!draft)return;heard();draft[d.mark]=b.getAttribute('aria-pressed')==='true'?'':d.val;return heard()}
-  if(d.set){change(cur,{[d.set]:d.val});for(const o of b.parentNode.children)o.setAttribute('aria-pressed',o===b);return}
+  if(d.ball){for(const o of b.parentNode.children)o.setAttribute('aria-pressed',o===b&&b.getAttribute('aria-pressed')!=='true');return}
+  if(d.bfit){const id=b.closest('.chk').dataset.id,x=items.get(id);change(id,{fits:x.fits===d.bfit?'':d.bfit});return patch(id)}
+  if(d.set){const v=(items.get(cur)?.[d.set]||'')===d.val?'':d.val;change(cur,{[d.set]:v});for(const o of b.parentNode.children)o.setAttribute('aria-pressed',o.dataset.val===v);return}
   if(d.gone){const x=items.get(d.gone);change(d.gone,{gone:!x.gone});return draw()}
   if(d.del){const x=items.get(d.del);cur=null;drop(d.del);if($('sheet').open)$('sheet').close();else draw();toast('Removed '+(x?.name||'item'),x&&(()=>{save(x);draw();toast((x.name||'Item')+' is back')}),20000)}});
 document.addEventListener('input',e=>{const t=e.target;
@@ -1051,9 +1117,12 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='tname'){$('terr').hidden=true;if(!artSet)setArt(guessArt(t.value));return}
   if(t.id==='said')typing();if(t.id==='spot'&&draft)soon();
   if(t.id==='q'){q=t.value;tiles()}
-  if(t.dataset.f){const id=cur||t.closest('.sort')?.dataset.id;clearTimeout(t.w);const v=t.value;const x=items.get(id);if(!x)return;items.set(id,{...x,[t.dataset.f]:v});t.w=setTimeout(()=>{const y=items.get(id);if(y)save(y)},500)}});
+  if(t.dataset.f){const id=cur||t.closest('.sort,.chk')?.dataset.id;clearTimeout(t.w);const v=t.value;const x=items.get(id);if(!x)return;items.set(id,{...x,[t.dataset.f]:v});if(cur)sums();t.w=setTimeout(()=>{const y=items.get(id);if(y)save(y)},500)}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.tname)return renameType(t);
+  if('btype'in t.dataset){const id=t.closest('.chk').dataset.id,x=items.get(id);change(id,x.raw?{picked:t.value,category:t.value}:{picked:t.value,...named({...x,picked:t.value})});return patch(id)}
+  if(t.dataset.f==='brand'&&t.closest('.chk')){const id=t.closest('.chk').dataset.id,x=items.get(id),o=split(t.value,x);if(o.brand){clearTimeout(t.w);t.value=o.brand;change(id,o);patch(id)}return}
+  if(t.id==='many'){const f=[...t.files];t.value='';return addBatch(f)}
   if(t.id==='show'){show=t.value;tiles()}
   if(t.id==='zip'){saveSettings({zip:t.value.trim().slice(0,10)});draw()}
   if(t.dataset.way){change(t.dataset.way,{way:t.value});draw()}
