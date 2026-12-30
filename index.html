@@ -53,8 +53,6 @@ nav #add{background:var(--act);color:var(--acton);width:58px;height:58px;border-
 nav button[data-v]{background:none!important}nav button[aria-current=page]{font-weight:800}nav button[aria-current=page] svg{color:var(--navon,var(--act))}
 /* menu */
 #page.full{max-width:none;padding:0;height:100%}
-/* opening: a line drawing of a wardrobe opens and you step inside, in the colors of the current look. It is drawn on a 400 by 400 square, shown --s wide. */
-#intro{position:fixed;inset:0;z-index:20;overflow:hidden;background:var(--bg);color:var(--ink);cursor:pointer}#intro canvas{position:absolute;inset:0;width:100%;height:100%;color:var(--pop)}
 svg.logo{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 header svg.logo{width:42px;height:42px;border-radius:10px;flex:none;box-shadow:0 0 0 1px #ffffff2e}
 /* page changes: the old page stays put while one slow edge, cut from the look, uncovers the new one */
@@ -219,7 +217,6 @@ dialog{border-radius:16px 16px 0 0;padding-top:20px}dialog::before{content:"";po
 #tips{padding-top:0}#tips .top{top:0;padding:20px 0 8px;margin:0 0 -8px}
 .first .link{text-decoration:underline}.first{gap:14px;margin-top:5vh}.first .main{min-height:54px;padding-inline:28px;font-size:18px;margin:8px 0 14px}.first>.hello{justify-self:stretch;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;border:0;background:var(--raise);border-radius:min(max(var(--r),6px),18px);padding:14px 16px;font-weight:400}.hello b{display:block;font-size:17px;font-weight:650}.hello small{display:block;font-size:15px;line-height:1.35;color:var(--soft);margin-top:2px}.hello .trio{display:grid;gap:5px;color:var(--act)}.hello .trio .i{width:21px;height:21px}
 </style></head><body>
-<div id="intro" aria-hidden="true"><canvas></canvas></div>
 <div id="app">
 <header><div class="in"><button id="brand" type="button" aria-label="Wardrobe, go to the start"><svg class="logo" viewBox="86 28 228 344" aria-hidden="true"><path d="M116 58q84-40 168 0M96 58h208v24H96zM108 82v244M292 82v244M98 326h204v18H98zM122 344v18M278 344v18M200 82v244M178 190v28M222 190v28"/></svg><h1>Wardrobe</h1></button><button id="help" type="button" data-a="guide" aria-label="How it works"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.700 2.700 0 1 1 4 2.400c-.9.500-1.300 1-1.300 2M12 16.800v.1"/></svg></button><button id="more" type="button" data-v="settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M10.300 3h3.400l.5 2.600 1.900 1.100 2.500-.9 1.700 2.900-2 1.700v2.200l2 1.700-1.700 2.900-2.500-.9-1.900 1.100-.5 2.600h-3.400l-.5-2.600-1.900-1.100-2.500.9-1.700-2.900 2-1.700v-2.200l-2-1.700 1.700-2.900 2.500.9 1.900-1.100z"/></svg></button></div></header>
 <div id="view"><div class="in" id="page"><p class="soft" role="status">Opening your wardrobe…</p></div></div>
@@ -274,7 +271,7 @@ const cache={get(){try{return localStorage.getItem('wrdrb-look')}catch{}},set(v)
 function look(){const v=LOOKS[settings.look]?settings.look:LOOKS[cache.get()]?cache.get():'everyday';document.documentElement.dataset.look=v;if(settings.look)cache.set(v);return v}
 look();
 const saved=k=>{try{return localStorage.getItem('wrdrb-'+k)}catch{}},remember=(k,v)=>{try{localStorage.setItem('wrdrb-'+k,v)}catch{}};
-const early=()=>{for(const k of['motion','opening'])remember(k,settings[k]||'');document.documentElement.toggleAttribute('data-calm',settings.motion==='none')};
+const early=()=>{remember('motion',settings.motion||'');document.documentElement.toggleAttribute('data-calm',settings.motion==='none')};
 const saveSettings=p=>{settings={...settings,...p,id:'settings'};syncTypes();early();write('settings',settings)};
 
 /* ---------- Storage: private per person on claude.ai, or this browser when hosted elsewhere ---------- */
@@ -550,7 +547,7 @@ function hear(said,known=[]){
 const pic=x=>`<span class="pic">${/^data:image\//.test(x.photo||'')?`<img src="${esc(x.photo)}" alt="" draggable="false">`:esc(x.category?label(x.category):'No photo')}</span>`;
 const sub=x=>[x.brand&&!x.name.toLowerCase().includes(x.brand.toLowerCase())?x.brand:'',x.size&&'Size '+x.size,x.fits==='no'&&"Doesn't fit"].filter(Boolean).map(esc).join(', ');
 const rail=`<svg viewBox="0 0 300 170" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 20h240"/>${[84,150,216].map((x,i)=>`<path transform="translate(${x} -81)" d="M-4 101a4 4 0 1 1 4 4v7${['M-8 112Q0 121 8 112L24 119 31 144 20 148 18 138V212H-18V138L-20 148-31 144-24 119Z','M-8 112Q0 128 8 112L15 116Q9 146 13 162L26 228Q0 236-26 228L-13 162Q-9 146-15 116ZM-13 162H13','M-8 112L0 132 8 112 23 119 29 196H19L18 150V236H-18V150L-19 196H-29L-23 119ZM0 132V236'][i]}"/>`).join('')}</svg>`;
-const LOGO=$('brand').innerHTML,NAME={laundry:'Laundry day',sort:'Sort',letgo:'Let go',settings:'Settings','set-look':'Appearance','set-sound':'Sounds','set-motion':'Motion','set-open':'Opening'};
+const LOGO=$('brand').innerHTML,NAME={laundry:'Laundry day',sort:'Sort',letgo:'Let go',settings:'Settings','set-look':'Appearance','set-sound':'Sounds','set-motion':'Motion'};
 const inSet=v=>v==='settings'||v.startsWith('set-');let cameFrom='closet';
 const back=()=>view.startsWith('set-')?'settings':view==='settings'?cameFrom:view==='sort'||view==='laundry'?'closet':'';
 function draw(){
@@ -565,108 +562,7 @@ function draw(){
 function stay(again){const v=$('view'),y=v.scrollTop,x=document.querySelector('.chips')?.scrollLeft||0,on=again||(document.activeElement?.dataset?.cat?`[data-cat="${document.activeElement.dataset.cat}"]`:'');draw();v.scrollTop=y;const c=document.querySelector('.chips');if(c)c.scrollLeft=x;if(on)document.querySelector(on)?.focus({preventScroll:true})}
 const day=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const calm=()=>settings.motion==='none'||saved('motion')==='none'||matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* ---------- The opening ---------- Times are in milliseconds. Tap or press a key to skip.
-   Redrawn from lines on every frame, so edges stay sharp however close it gets. The clock only moves
-   when a frame is really shown, so a slow start delays the opening but never cuts a piece out of it. */
-const INTRO=$('intro').cloneNode(true),SHOW={doors:[600,1900],zoom:[1750,3900],part:[2150,3550],fade:[3200,3900]},QUICK=1.6; // QUICK: later starts, the same whole opening, brisker
-const painter=box=>{
-  const cv=box.querySelector('canvas'),c=cv.getContext('2d'),css=getComputedStyle(box),ink=css.color,bg=css.backgroundColor,pop=getComputedStyle(cv).color;
-  // Shadows are black in the dark looks, where the ink is light and would glow.
-  const dark=(bg.match(/[\d.]+/g)||[255]).slice(0,3).reduce((n,v)=>n+ +v,0)<240,shade=dark?'#000':ink,deep=dark?3:1;
-  const P=d=>new Path2D(d),
-    // A garment outline as many short steps, so cloth can bend instead of tilting like a board.
-    flat=d=>{const out=[];let x=0,y=0,sx=0,sy=0,line;const to=(X,Y)=>{for(let i=1;i<=16;i++)line.push([x+(X-x)*i/16,y+(Y-y)*i/16]);x=X;y=Y};
-      for(const[,k,v]of d.matchAll(/([MLHVQZ])([^MLHVQZ]*)/g)){const n=(v.match(/-?[\d.]+/g)||[]).map(Number);
-        if(k==='M'){[x,y]=[sx,sy]=n;out.push(line=[[x,y]]);n.splice(0,2)}
-        if(k==='M'||k==='L')for(let i=0;i<n.length;i+=2)to(n[i],n[i+1]);if(k==='H')for(const a of n)to(a,y);if(k==='V')for(const a of n)to(x,a);
-        if(k==='Q')for(let i=0;i<n.length;i+=4){const[a,b,X,Y]=n.slice(i,i+4),x0=x,y0=y;for(let j=1;j<=8;j++){const t=j/8,u=1-t;line.push([u*u*x0+2*u*t*a+t*t*X,u*u*y0+2*u*t*b+t*t*Y])}x=X;y=Y}
-        if(k==='Z')to(sx,sy)}return out};
-  const hook='M-4 101a4 4 0 1 1 4 4v7',
-    // outline, seams, soft folds, back of the neck
-    coat=['M-8 112L0 134 8 112 23 119 29 196Q24 200 19 198L18 150V263Q0 271-18 263V150L-19 198Q-24 200-29 196L-23 119Z','M0 134V267M-11 113L-13 132 0 148M11 113L13 132 0 148','M-14 208H-7M7 208H14M-10 262Q-12 235-9 218M10 262Q12 235 9 218','M-8 112Q0 107 8 112L0 134Z'],
-    shirt=['M-8 112Q0 122 8 112L24 119 31 144Q26 149 20 148L18 138V210Q0 217-18 210V138L-20 148Q-26 149-31 144L-24 119Z','','M-18 139Q-18 128-15 121M18 139Q18 128 15 121M-7 211Q-10 192-6 176M7 211Q10 196 8 184','M-8 112Q0 107 8 112Q0 122-8 112Z'],
-    dress=['M-8 112Q0 128 8 112L15 116Q9 146 13 162L29 250Q0 261-29 250L-13 162Q-9 146-15 116Z','M-22 160Q0 168 22 160','M-7 167Q-11 208-15 250M6 167Q9 208 13 252M0 168Q-2 200-2 236','M-8 112Q0 107 8 112Q0 128-8 112Z'];
-  const rack=[[coat,135,6.1],[shirt,179,7.6],[dress,221,6.6],[shirt,265,7.9]].map(([g,x,beat],i)=>({x,beat,lines:g.map(flat),side:i<2?-1:1,wait:i===1||i===2?0:110})),hang=P(hook);
-  // The inside: a boarded back panel, set back from the frame, with walls, ceiling and floor running to it.
-  const L=121,R=279,T=93,B=309,BOARDS=7,wide=(R-L)/BOARDS,walls=[[P(`M108 82L${L} ${T}V${B}L108 326z`),.1],[P(`M292 82L${R} ${T}V${B}L292 326z`),.1],[P(`M108 82H292L${R} ${T}H${L}z`),.16],[P(`M108 326H292L${R} ${B}H${L}z`),.03]];
-  const seamsIn=P(`M${L} ${T}H${R}V${B}H${L}zM108 82L${L} ${T}M292 82L${R} ${T}M108 326L${L} ${B}M292 326L${R} ${B}`+Array.from({length:BOARDS-1},(_,i)=>`M${L+wide*(i+1)} ${T}V${B}L${108+184/BOARDS*(i+1)} 326`).join(''));
-  const boards=Array.from({length:BOARDS},(_,i)=>[P(`M${L+wide*i} ${T}h${wide}V${B}h${-wide}z`),[.02,.06,0,.045,.015,.065,.03][i]]);
-  // Wood grain: long, slightly wandering lines, and an oval knot here and there that they part around.
-  const grain=P(Array.from({length:BOARDS},(_,i)=>{const x=L+wide*i,ky=[150,262,205,128,284,176,236][i],knot=i%2,out=[];
-    for(const f of[.24,.5,.76]){if(knot&&f===.5)continue;const side=f<.5?-1:f>.5?1:0;let d='';
-      for(let y=T;y<=B;y+=3)d+=(d?'L':'M')+(x+wide*f+.9*Math.sin(y/31+i*2.3+f*4)+(knot?side*-3.2*(1-Math.exp(-(((y-ky)/17)**2))):0)).toFixed(2)+' '+y;out.push(d)}
-    if(knot)out.push(`M${x+wide*.5} ${ky-5}q2.600 5 0 10q-2.600-5 0-10`);return out.join('')}).join(''));
-  const crown=P('M116 58q84-40 168 0'),cap=P('M96 58h208v24H96z'),foot=P('M98 326h204v18H98z'),legs=P('M122 344v18M278 344v18'),floor=P('M40 362h320');
-  const span=(t,[a,b])=>Math.min(1,Math.max(0,(t-a)/(b-a))),ease=x=>x*x*x*(x*(x*6-15)+10); // starts and stops without a jolt
-  const arch=[[18,176]];for(let i=0;i<=16;i++){const a=Math.PI*(1-i/16);arch.push([46+28*Math.cos(a),116-16*Math.sin(a)])}arch.push([74,176]);
-  const SHAPE=[[[0,82],[92,82],[92,326],[0,326]],arch,[[18,194],[74,194],[74,308],[18,308]]],BACK=[[[14,98],[78,98],[78,310],[14,310]]];
-  /* Everything that moves is worked out once, as weights on springs: the doors arrive a touch late and settle,
-     and each hanger swings from the rail, first in the air the doors pull, then as it is brushed aside.
-     Longer clothes swing slower, and the hem follows a moment after the shoulders. */
-  const STEP=5,film=[],doors=[0,90].map(late=>({late,a:0,v:0})),dt=STEP/1000;for(const g of rack)Object.assign(g,{at:0,vat:0,a:0,v:0,hem:0,vh:0,turn:0,vt:0});
-  for(let t=0;t<=SHOW.fade[1]+STEP;t+=STEP){
-    for(const d of doors){const goal=1.95*ease(span(t-d.late,SHOW.doors));d.v+=((goal-d.a)*110-d.v*11)*dt;d.a=Math.max(0,d.a+d.v*dt)}
-    for(const g of rack){const goal=g.side*80*ease(span(t-g.wait,SHOW.part)),push=(goal-g.at)*120-g.vat*20;g.vat+=push*dt;g.at+=g.vat*dt;
-      const air=doors[g.side<0?0:1].v*g.side*1.05;
-      g.v+=(air-push/90-g.beat*g.beat*g.a-1.9*g.v)*dt;g.a+=g.v*dt;
-      g.vh+=((g.a-g.hem)*46-g.vh*4.5)*dt;g.hem+=g.vh*dt;
-      g.vt+=((g.side*.5-g.turn)*34-g.vt*3.6+air*2.2+push/34)*dt;g.turn+=g.vt*dt}
-    film.push([...doors.map(d=>d.a),...rack.map(g=>[g.at,g.a,g.hem,g.turn])])}
-  return t=>{
-    const r=Math.min(devicePixelRatio||1,3),W=box.clientWidth,H=box.clientHeight;if(cv.width!==Math.round(W*r)||cv.height!==Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}
-    const zoom=Math.exp(Math.log(6.5)*ease(span(t,SHOW.zoom))),u=Math.min(H*.98,W*1.6)/400*zoom*r;
-    const f=Math.min(film.length-1.001,t/STEP),A=film[f|0],B=film[(f|0)+1],mix=(a,b)=>a+(b-a)*(f%1);
-    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(u,0,0,u,cv.width/2-200*u,cv.height/2-200*u);
-    c.lineWidth=2.1*zoom**-.6;c.lineCap=c.lineJoin='round';c.strokeStyle=ink;
-    const box2=(p,f)=>{if(f){c.fillStyle=f;c.fill(p)}c.stroke(p)};
-    c.stroke(floor);c.stroke(legs);
-    const inside=P('M108 82h184v244H108z');
-    c.fillStyle=bg;c.fill(inside);
-    if(A[0]>0){c.save();c.clip(inside);c.globalAlpha=.09*deep;c.fillStyle=shade;c.fill(inside);c.globalAlpha=1;
-      for(const[p,v]of[...walls,...boards]){c.globalAlpha=v*deep;c.fillStyle=shade;c.fill(p)}
-      const full=c.lineWidth;c.lineWidth=full*.42;c.globalAlpha=.17;c.stroke(grain);c.lineWidth=full*.6;c.globalAlpha=.42;c.stroke(seamsIn);
-      c.lineCap='butt';c.strokeStyle=shade;for(const h of[9,6,3]){c.globalAlpha=.05*deep;c.lineWidth=h;c.stroke(P(`M${L} 106H${R}`))} // the rail's own shadow
-      c.lineCap='round';c.strokeStyle=ink;c.globalAlpha=1;c.lineWidth=full;c.stroke(P('M108 98h184'));
-      rack.forEach((g,i)=>{const[at,a,hem,turn]=A[i+2].map((v,j)=>mix(v,B[i+2][j])),x0=g.x+at,lw=c.lineWidth;
-        // Cloth is treated as a rounded tube: turning it narrows the outline and slides the front seams across.
-        const slim=Math.hypot(Math.cos(turn),.45*Math.sin(turn)),roll=9*Math.sin(turn);
-        const cloth=(ls,front,ox=0,oy=0)=>{const p=new Path2D();for(const l of ls)l.forEach(([x,y],k)=>{
-            const low=Math.max(0,(y-112)/150),w=a+(hem-a)*low*low*1.1,dx=(x*slim+(front?roll*Math.max(0,1-(x/22)**2)*Math.min(1,Math.max(0,(y-114)/50)):0))*.7,dy=y-98; // the angle grows down the cloth, which is the bend
-            p[k?'lineTo':'moveTo'](x0+ox+dx*Math.cos(w)+dy*Math.sin(w),98+oy+dy*Math.cos(w)-dx*Math.sin(w))});return p};
-        const[outline,seams,folds,neck]=g.lines,body=cloth(outline),tint=(p,v)=>{c.globalAlpha=v*deep;c.fillStyle=shade;c.fill(p);c.globalAlpha=1};
-        for(let k=0;k<9;k++){const n=k/8-.5;tint(cloth(outline,false,g.side*(4+n*5)+(k%3-1)*1.4,6+n*7),.022)} // its shadow on the boards, soft at the edge
-        const nape=cloth(neck);c.fillStyle=bg;c.fill(nape);tint(nape,.3);c.stroke(nape);
-        c.save();c.translate(x0,98);c.rotate(-a);c.scale(.7,1);c.translate(0,-98);c.stroke(hang);c.restore();
-        c.fillStyle=bg;c.fill(body);if(dark){c.globalAlpha=.17;c.fillStyle=ink;c.fill(body);c.globalAlpha=1}c.save();c.clip(body);
-        for(const[from,v]of[[4,.07],[12,.1]]){const e=[];for(let y=108;y<=276;y+=6){const flare=g.lines[0].length&&i===2?Math.max(0,(y-162)/88):0;e.push([g.side*(from*(1+flare*.8)+1.6*Math.sin(y/13+i))-roll*.5,y])}e.push([g.side*60,276],[g.side*60,108]);tint(cloth([e]),v)} // the side turned from the light
-        c.lineWidth=lw*.62;c.globalAlpha=.55;c.stroke(cloth(folds,true));c.globalAlpha=1;c.lineWidth=lw*.85;c.stroke(cloth(seams,true));c.restore();c.lineWidth=lw;c.stroke(body)});c.restore()}
-    c.stroke(inside);box2(crown,bg);box2(cap,bg);box2(foot,bg);
-    [1,-1].forEach((side,i)=>{const a=mix(A[i],B[i]),cos=Math.cos(a),sin=Math.sin(a),THICK=7;
-      // x runs from the hinge to the handle, deep is how far behind the front face
-      const at=([x,y],deep=0)=>{const X=x*cos+deep*sin,k=760/(760-x*sin+deep*cos-(a<.02?deep:0));return[200+((side>0?108+X:292-X)-200)*k,204+(y-204)*k]};
-      const poly=(pts,deep=0,shut=true)=>{const p=new Path2D();pts.forEach((q,i)=>p[i?'lineTo':'moveTo'](...at(q,deep)));if(shut)p.closePath();return p};
-      const wide=deep=>(at([92,204],deep)[0]-at([0,204],deep)[0])*side,front=wide(0)>0,back=wide(THICK)<0;
-      if(back){box2(poly(SHAPE[0],THICK),bg);c.stroke(poly(BACK[0],THICK))}
-      if(front){box2(poly(SHAPE[0]),bg);for(const q of SHAPE.slice(1))c.stroke(poly(q))}
-      if(a>.02){const e=new Path2D();[[82,0],[326,0],[326,THICK],[82,THICK]].forEach(([y,d],i)=>e[i?'lineTo':'moveTo'](...at([92,y],d)));e.closePath();c.fillStyle=bg;c.fill(e);c.globalAlpha=.16*deep;c.fillStyle=shade;c.fill(e);c.globalAlpha=1;c.stroke(e)}
-      if(front){c.save();c.lineWidth*=1.9;c.strokeStyle=pop;c.stroke(poly([[83,190],[83,218]],-2,false));c.restore()}})}};
-async function opening(again){
-  const box=$('intro'),when=saved('opening')||'first',quick=!again&&when==='first'&&saved('opened');
-  if(!box.animate||when==='never'&&!again)return box.remove();
-  document.documentElement.toggleAttribute('data-calm',saved('motion')==='none');
-  let over=false;const end=()=>{if(over)return;over=true;remember('opened','1');removeEventListener('keydown',end);box.style.pointerEvents='none';
-    box.animate([{opacity:getComputedStyle(box).opacity},{opacity:0}],{duration:260,fill:'forwards'}).onfinish=()=>box.remove()};
-  box.addEventListener('click',end);addEventListener('keydown',end);
-  const paint=painter(box);
-  if(calm()){paint(0);setTimeout(end,1300);return}
-  const app=$('app');let t=0,last=0;box.paint=paint;
-  const frame=now=>{if(over||!box.isConnected){app.style.transform='';return}
-    if(last)t+=Math.min(34,now-last)*(quick?QUICK:1);last=now;
-    const f=Math.min(1,Math.max(0,(t-SHOW.fade[0])/(SHOW.fade[1]-SHOW.fade[0]))),soft=f*f*(3-2*f);
-    paint(t);box.firstChild.style.opacity=Math.min(1,t/450);box.style.opacity=1-soft;app.style.transform=f?`scale(${.96+.04*soft})`:'';
-    if(f<1)return requestAnimationFrame(frame);
-    over=true;removeEventListener('keydown',end);remember('opened','1');app.style.transform='';box.remove()};
-  requestAnimationFrame(frame)}
+document.documentElement.toggleAttribute('data-calm',saved('motion')==='none');
 /* ---------- Getting onto the home screen ---------- Only the family website, only in a phone's or tablet's browser.
    A page cannot install itself on an iPhone or press Safari's buttons, so this shows each button and points at the first one.
    Steps checked December 2026: iPhone 27 puts Share behind the three lines, 26 behind the three dots, older ones show it. */
@@ -695,7 +591,7 @@ ${n?`<div class="bring"><p><b>Bring your ${n} ${n===1?'piece':'pieces'} along.</
 ${n?'':installer?'<button class="main" data-a="install">Install Wardrobe</button>':`<ol>${steps.map(([p,t,d],i)=>`<li${i||!at?'':' class="first1"'}><i>${i+1}</i><span class="key">${p[0]==='='?`<b>${p.slice(1)}</b>`:key(p)}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ol>`}
 ${PLACE==='inapp'?'<button class="main" style="margin-top:12px" data-a="copyLink">Copy link</button>':''}<button class="link" data-a="homeLater">Not now, use it here</button></div>${at?`<div class="aim ${at==='top'?'hi r':at}" aria-hidden="true"><span>Start here ${key(k)}</span><svg viewBox="0 0 34 44"><path d="M17 4v34M5 27l12 12 12-12"/></svg></div>`:''}`}
 if(!window.claude){addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;if($('home'))homeGuide()});addEventListener('appinstalled',()=>{putOn=true;if($('home'))homeGuide()})}
-if(PLACE&&saved('home')!=='here'){$('intro').remove();homeGuide()}else opening();
+if(PLACE&&saved('home')!=='here')homeGuide();
 
 /* ---------- Sound: one soft tap, the same wherever you press. Made here, no files. ----------
    Each look gives the tap its own material: [pitch in Hz, overtone as a multiple of that pitch, how much
@@ -720,7 +616,7 @@ const sfx=(()=>{
 /* ---------- Motion: every look uncovers the next page its own way ----------
    Kept safe for the eyes: one slow pass (PACE), no flashes, nothing covers and uncovers the whole screen,
    and tapping quickly gives plain fades instead. The new page is live underneath from the first moment. */
-const TABS=['closet','laundry','sort','letgo','settings','set-look','set-sound','set-motion','set-open'],PACE=950;
+const TABS=['closet','laundry','sort','letgo','settings','set-look','set-sound','set-motion'],PACE=950;
 let at=null,clear=0,until=0;
 addEventListener('pointerdown',e=>{at=[e.clientX,e.clientY]},true);
 // The focus ring helps people who use a keyboard. After a tap, the browser would put it on the first button of every sheet, so it waits for Tab or an arrow key.
@@ -889,7 +785,7 @@ async function bringBack(v){
     if(!d.see||!d.layer){const i=new Image();i.src=v.raw;try{await i.decode()}catch{return}if(d!==draft)return;heard();return develop(d,paint(i,0,0,i.naturalWidth,i.naturalHeight,1500),v.raw)}}
   if(d===draft)heard()}
 // The page was closed or reloaded in the middle of adding, for example while the camera was open: go straight back to it.
-function resume(){if($('intro'))return setTimeout(resume,250);const v=left();if(v?.open&&Date.now()-v.at<6*36e5&&!$('home')&&!$('sheet').open)addSheet()}
+function resume(){const v=left();if(v?.open&&Date.now()-v.at<6*36e5&&!$('home')&&!$('sheet').open)addSheet()}
 addEventListener('pagehide',()=>{if(draft&&$('said'))stash()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&draft&&$('said'))stash()});
 const marks=(f,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-mark="${f}" data-val="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
 function addSheet(){
@@ -1084,18 +980,16 @@ async function give(filename,data,type){
 /* ---------- Settings: a list of rows, each opening its own page ---------- */
 const SET={ // [key, title, choices as [value, name, what it does], note]
   'set-sound':['sound',[['on','Normal','A soft tap on every press'],['soft','Quiet','The same tap at half the volume'],['off','Off','']],'The tap changes with the look you choose.'],
-  'set-motion':['motion',[['simple','Normal','A quick, plain fade between pages'],['themed','Themed','Curtains, barn doors and sweeps, in turn'],['none','None','Pages change at once']],'If your phone is set to Reduce Motion, the app always uses None.'],
-  'set-open':['opening',[['first','Full once, then quicker','The same opening, faster after the first time'],['every','Full every time','Never sped up'],['never','Off','Go straight to your wardrobe']],'Tap the opening at any time to skip it.']};
-const chosen={sound:()=>settings.sound===false?'off':settings.sound===true?'on':settings.sound||'on',motion:()=>settings.motion||'simple',opening:()=>settings.opening||'first'};
+  'set-motion':['motion',[['simple','Normal','A quick, plain fade between pages'],['themed','Themed','Curtains, barn doors and sweeps, in turn'],['none','None','Pages change at once']],'If your phone is set to Reduce Motion, the app always uses None.']};
+const chosen={sound:()=>settings.sound===false?'off':settings.sound===true?'on':settings.sound||'on',motion:()=>settings.motion||'simple'};
 const glyph=(c,p)=>`<span class="ic" style="background:${c}"><svg class="i" viewBox="0 0 24 24">${p}</svg></span>`;
-const TEST=!!window.claude; // the test version; the family version leaves these rows out
-const GL={types:glyph('#8a5a2b','<path d="M4 4h8l8.500 8.500-8 8L4 12zM8.500 8.500h.01"/>'),home:glyph('#33557a','<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M12 8v6M9 11h6"/>'),linen:glyph('#5f7352','<path d="M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M8.500 8v.01"/>'),replay:glyph('#8a6116','<path d="M5 12a7 7 0 1 0 2.300-5.200M7.500 3v4h4"/>'),look:glyph('#7a4fb0','<path d="M9 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-6-3q-3 3-6 0z"/>'),sound:glyph('#c2334d','<path d="M4 9v6h4l5 4V5L8 9zM16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>'),motion:glyph('#1f7a4d','<path d="M3 8h11M3 12h8M3 16h11M15 7l5 5-5 5"/>'),open:glyph('#8f4a1c','<path d="M4 3h16v17H4zM12 3v17M9.500 11v2M14.500 11v2"/>'),sheet:glyph('#1d6f42','<path d="M4 4h16v16H4zM4 9.500h16M4 15h16M10 4v16"/>'),up:glyph('#4c5a68','<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>'),down:glyph('#4c5a68','<path d="M12 4v11M8 11l4 4 4-4M5 13v7h14v-7"/>')};
+const GL={types:glyph('#8a5a2b','<path d="M4 4h8l8.500 8.500-8 8L4 12zM8.500 8.500h.01"/>'),home:glyph('#33557a','<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M12 8v6M9 11h6"/>'),linen:glyph('#5f7352','<path d="M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4M8.500 8v.01"/>'),look:glyph('#7a4fb0','<path d="M9 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-6-3q-3 3-6 0z"/>'),sound:glyph('#c2334d','<path d="M4 9v6h4l5 4V5L8 9zM16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>'),motion:glyph('#1f7a4d','<path d="M3 8h11M3 12h8M3 16h11M15 7l5 5-5 5"/>'),sheet:glyph('#1d6f42','<path d="M4 4h16v16H4zM4 9.500h16M4 15h16M10 4v16"/>'),up:glyph('#4c5a68','<path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/>'),down:glyph('#4c5a68','<path d="M12 4v11M8 11l4 4 4-4M5 13v7h14v-7"/>')};
 const setRow=(attr,ic,name,val='',more=true)=>`<button ${attr}>${ic}<span class="t">${name}</span>${val?`<span class="v">${esc(val)}</span>`:''}${more?'<i class="go-on"></i>':''}</button>`;
 function setPage(){
   const now=k=>{const[key,l]=SET[k],v=chosen[key]();return l.find(x=>x[0]===v)?.[1]||''},files=dl||!window.claude;
   if(view==='set-look')return`<div class="looks">${Object.entries(LOOKS).map(([k,v])=>`<button data-look="${k}" data-pick="${k}" aria-pressed="${k===document.documentElement.dataset.look}"><i><u></u><s></s><s></s><s></s><s></s><s></s><s></s><em></em></i><span>${v}</span></button>`).join('')}</div>`;
   if(SET[view]){const[key,l,note]=SET[view],v=chosen[key]();return`<div class="set"><div><div class="group plain" role="radiogroup" aria-label="${NAME[view]}">${l.map(([k,n,d])=>`<button role="radio" aria-checked="${k===v}" data-opt="${key}" data-val="${k}"><span class="t">${n}${d?`<small>${d}</small>`:''}</span><svg class="i tick" viewBox="0 0 24 24"><path d="M5 12.500l5 5L19.500 7"/></svg></button>`).join('')}</div>${note?`<p>${note}</p>`:''}</div></div>`}
-  return`<div class="set"><div class="group">${setRow('data-v="set-look"',GL.look,'Appearance',LOOKS[document.documentElement.dataset.look])}${setRow('data-a="types"',GL.types,'Clothing types','Add or rename')}${setRow('data-a="linen"',GL.linen,'Photo backdrop',BACKS[myBack()][0])}${setRow('data-v="set-open"',GL.open,'Opening',({first:'Full once',every:'Every time',never:'Off'})[chosen.opening()])}${TEST?setRow('data-a="replay"',GL.replay,'Replay opening','',false):''}</div>
+  return`<div class="set"><div class="group">${setRow('data-v="set-look"',GL.look,'Appearance',LOOKS[document.documentElement.dataset.look])}${setRow('data-a="types"',GL.types,'Clothing types','Add or rename')}${setRow('data-a="linen"',GL.linen,'Photo backdrop',BACKS[myBack()][0])}</div>
 <div class="group">${setRow('data-v="set-sound"',GL.sound,'Sounds',now('set-sound'))}${setRow('data-v="set-motion"',GL.motion,'Motion',now('set-motion'))}</div>
 <div><div class="group">${PLACE?setRow('data-a="home"',GL.home,'Put on home screen','',false):''}${files?setRow('data-a="sheet"'+(items.size?'':' disabled'),GL.sheet,'Export spreadsheet','',false)+setRow('data-a="backup"',GL.up,'Back up',window.claude?'':settings.backed?new Date(settings.backed).toLocaleDateString([],{month:'short',day:'numeric'}):'Not yet',false):''}${setRow('data-a="restore"',GL.down,'Restore from a backup','',false)}</div><p>${window.claude?'Your wardrobe is private to your account.':'Your wardrobe is saved on this device only. The app reminds you when a backup is due.'}</p></div></div>`}
 // Sheets can be pulled down to close, unless something has been typed or snapped.
@@ -1109,12 +1003,11 @@ function change(id,p){const x=items.get(id);if(x)save({...x,...p})}
 
 const acts={
   add:()=>addSheet(),guide,startOver(){stash();const v=saved('draft')||'';forget();cleared=v;addSheet()},startBack(){if(cleared)remember('draft',cleared);cleared='';addSheet()},tipsPhoto:()=>tips('photo'),tipsFold:()=>tips('fold',items.get(cur)?.category),tipsDone:()=>$('tips').close(),guided(){saveSettings({guided:true});$('sheet').open?$('sheet').close():draw()},firstPiece(){saveSettings({guided:true});addSheet()},toLaundry(){$('sheet').close();go('laundry')},pile:()=>pileSheet(),close:()=>$('sheet').close(),photo:()=>$('cam').click(),onephoto:()=>$('one').click(),restore:()=>$('restore').click(),mic:listen,
-  replay(){if($('intro'))return;view='closet';draw();document.body.prepend(INTRO.cloneNode(true));opening(true)},
   same(){const x=all().at(-1);if(x){$('said').value=line(x);heard()}},tag:()=>$('tag').click(),finish:endRun,washNew:()=>startRun({kind:'laundry'}),
   save(){const x=keepDraft();if(run)return endRun();$('sheet').close();toast('Saved '+x.name,()=>{drop(x.id);draw()})},
   saveNext(){const x=keepDraft();addSheet();$('got').innerHTML=`<span><i style="display:block;font-style:normal">Saved: <b>${esc(x.name)}</b></i></span>`;$('one').click()},
   skip(){const x=document.querySelector('.sort');if(x){skipped.add(x.dataset.id);draw()}},
-  home(){brought=false;homeGuide()},broughtAll(){brought=true;homeGuide()},homeLater(){$('home')?.remove();if(saved('home')!=='here'){remember('home','here');document.body.prepend(INTRO.cloneNode(true));opening()}if(ready)draw()},
+  home(){brought=false;homeGuide()},broughtAll(){brought=true;homeGuide()},homeLater(){$('home')?.remove();remember('home','here');if(ready)draw()},
   async install(){const e=installer;if(!e)return;installer=null;e.prompt();const r=await e.userChoice.catch(()=>null);if(r?.outcome==='accepted')putOn=true;if($('home'))homeGuide()},
   async copyLink(){const b=document.querySelector('[data-a=copyLink]'),u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);b.textContent='Copied. Now open '+(IOS?'Safari':'Chrome')}catch{b.outerHTML=`<input readonly aria-label="Link" value="${esc(u)}" onfocus="this.select()">`}},homeSkip(){saveSettings({homeSkip:true});draw()},
   types:()=>typesSheet(),addType,allTypes,showAll(){cats.clear();show='all';draw()},undoType(){const f=undoType;undoType=null;f?.()},linen:()=>linenSheet(),linenAll,linenSkip(){saveSettings({linenSkip:Date.now()});draw()},backLater(){saveSettings({backLater:Date.now()+7*DAY});draw()},
