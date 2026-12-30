@@ -206,6 +206,7 @@ dialog{border-radius:16px 16px 0 0;padding-top:20px}dialog::before{content:"";po
 .said{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--act);color:var(--acton);padding:10px 14px;border-radius:min(max(var(--r),6px),14px);font-size:16px}.said button{background:none;border:0;color:inherit;text-decoration:underline;padding:4px;min-height:36px}
 .newtype{display:grid;gap:12px;background:var(--raise);padding:14px;border-radius:min(max(var(--r),6px),16px)}.newtype input{background:var(--bg)}.arts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px}.arts button{padding:0;min-height:46px;display:grid;place-content:center;background:var(--bg);color:var(--ink);border:0;border-radius:min(max(var(--r),6px),12px)}.arts [aria-pressed=true]{background:var(--act);color:var(--acton)}
 .owntypes{display:grid;gap:8px}.owntypes>div{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center}.owntypes small{color:var(--soft)}.own select{width:auto;max-width:62%}#typebox:empty{display:none}#maybe{align-items:center}#huerow[hidden]{display:none}#hue{max-width:60%}
+.mark .seg{flex:0 0 66%}
 </style></head><body>
 <div id="intro" aria-hidden="true"><canvas></canvas></div>
 <div id="app">
@@ -386,7 +387,7 @@ const PLAIN={Tops:'shirt',Sweatshirts:'sweatshirt',Jackets:'jacket',Pants:'pants
 // Everything known about the piece being added: first what was said or picked, then what the photo shows.
 function facts(d){
   const r=read(d.text||''),g=d.see;if(d.tag){r.brand=r.brand||d.tag.brand;r.size=r.size||d.tag.size}
-  if(g){r.category=r.category||g.types[0];r.guess=!d.type&&!r.told;const c=d.color||r.color||(g.color||'').toLowerCase();
+  if(g){if(!r.category&&!r.named&&/\bsleep(?:ing)?\b/i.test(r.name)){r.category='Sleepwear';r.told=true;r.name=r.name.replace(/(?:\bfor )?\bsleep(?:ing)?\b(?: in)?/i,' ').replace(/\s+/g,' ').trim()}r.category=r.category||g.types[0];r.guess=!d.type&&!r.told;const c=d.color||r.color||(g.color||'').toLowerCase();
     if(!r.named){const words=loose(r);r.color=c;const noun=g.kind&&g.types[0]===r.category?g.kind:BOTH[r.category+' '+g.types[0]]||PLAIN[r.category]||label(r.category),tint=COLOR1.test(words.split(' ').pop()||'')||new RegExp('\\b(?:'+COLORS+')\\b','i').test(words)?'':c,n=[/^(?:men|women|boy|girl|kid)'?s\b/i.test(words)?words:tint,/^(?:men|women|boy|girl|kid)'?s\b/i.test(words)?tint:words,noun].filter(Boolean).join(' ');r.name=n[0].toUpperCase()+n.slice(1)}
     else r.color=c}
   else if(d.color)r.color=d.color;
@@ -433,7 +434,7 @@ const FILL=/\b(?:(?:the )?colou?r(?: is|'s)?|(?:the )?(?:item|type)(?: is)|thing
 let NOUN;
 // "jeans report collection" -> brand Report Collection, "shirt, blue" -> "Blue shirt"
 function neat(n,r){
-  NOUN=NOUN||new RegExp("(?<![\\w-])(?:"+[...KINDS.flatMap(k=>k[1].split('|')),...'sleepwear|pajamas|pajama pants|pajama bottoms|pajama top|pajama set|pyjamas|pjs|nightgown|night gown|nightshirt|robe|bathrobe|sleep shirt|sleep pants|sleep shorts|uniform|uniforms|scrubs|scrub top|scrub pants|swimwear|swimsuit|swim suit|swim trunks|swim shorts|bathing suit|bikini|activewear|sportswear|blue jeans'.split('|')].sort((a,b)=>b.length-a.length).join('|')+")(?![\\w-])",'gi');
+  NOUN=NOUN||new RegExp("(?<![\\w-])(?:"+[...KINDS.flatMap(k=>k[1].split('|')),...'sleepwear|pajamas|pajama pants|pajama bottoms|pajama top|pajama set|pyjamas|pjs|nightgown|night gown|nightshirt|robe|bathrobe|sleep shirt|sleep top|sleep set|sleep pants|sleep shorts|sleep bottoms|sleeping pants|sleeping shorts|sleeping shirt|pj pants|pj bottoms|pajama shorts|pajama shirt|uniform|uniforms|scrubs|scrub top|scrub pants|swimwear|swimsuit|swim suit|swim trunks|swim shorts|bathing suit|bikini|activewear|sportswear|blue jeans'.split('|')].sort((a,b)=>b.length-a.length).join('|')+")(?![\\w-])",'gi');
   const segs=n.split(', '),isD=w=>DESC.has(w.toLowerCase())||COLOR1.test(w),odd=l=>l.length&&l.length<4&&l.every(w=>/^[\p{L}][\p{L}&'.-]*$/u.test(w)&&!isD(w)&&!NOTBRAND.test(w)&&w.length>1);
   let at=-1,hit=null;segs.forEach((g,i)=>{for(const m of g.split(/ (?:with|for|from) /i)[0].matchAll(NOUN)){const weak=/^(?:long sleeve|button[ -](?:up|down)|flannel|fleece|top|flats|heels|thermals|slides)$/i;if(hit&&weak.test(m[0])&&!weak.test(hit[0]))continue;at=i;hit=m}});
   r.named=!!hit||!!r.brand&&n.toLowerCase()===r.brand.toLowerCase();if(!hit)return n;
@@ -465,6 +466,8 @@ function digits(s){
 function hear(said,known=[]){
   const r={name:'',n:0,category:'',brand:'',color:'',size:'',fits:'',status:'',way:'',worn:false};
   let s=' '+digits(said.replace(/[\u2018\u2019]/g,"'").replace(/[\u2013\u2014]/g,'-'))+' ';
+  s=s.replace(/\b((?:sweat|track|dress|sleep|pajama|yoga|cargo|snow|ski)? ?pant)\b(?![- ]?(?:suit|leg))/gi,'$1s').replace(/\b((?:gym|cargo|sleep|pajama|athletic|basketball|soccer|running|swim|board|boxer|jean|golf|tennis|bike|biker|denim|khaki) ?short)\b(?! ?sleeve)/gi,'$1s').replace(/\b(jean)\b(?! (?:paul|jacket|shorts?|skirt|vest|dress|shirt|overalls))/gi,'$1s')
+    .replace(/\b(sweatpant|legging|jogger|trouser|slack|chino|sock|pajama|glove|swim trunk|suspender)\b(?! (?:pants|shorts|tops?|bottoms|sets?|shirts?|gowns?|boots?))/gi,'$1s');
   const eat=(re,f)=>{const m=s.match(re);if(!m)return false;f(m);s=s.replace(re,' , ');return true};
   // Does it fit
   eat(/\b(?:i'?m\s+)?not (?:really )?sure (?:if|whether) (?:it|they|these|this)(?: still)? fits?\b/i,()=>{});
@@ -523,9 +526,10 @@ function hear(said,known=[]){
   for(const [c,w] of KINDS){const re=new RegExp('(?<![\\w-])(?:'+w.split('|').sort((a,b)=>b.length-a.length).join('|')+')(?![\\w-])','gi');let m;while((m=re.exec(head))){const e=m.index+m[0].length;if(e>best){best=e;r.category=c}}}
   if(/\b(?:uniforms?|scrubs?|fatigues|dress blues|[ao]cus?|ocps?|bdus?)\b/i.test(head))r.category='Uniforms';
   if(/\b(?:swim\w*|bikinis?|bathing suits?|board ?shorts|rash ?guards?)\b/i.test(head))r.category='Swimwear';
-  if(/\b(?:pajamas?|pyjamas?|pjs?|night ?gowns?|night ?shirts?|sleep ?(?:wear|shirts?|shorts|pants)|bath ?robes?|robes?)\b/i.test(head))r.category='Sleepwear';
+  if(/\b(?:pajamas?|pyjamas?|pjs?|night ?gowns?|night ?shirts?|sleep(?:ing)? ?(?:wear|shirts?|shorts|pants|bottoms|tops?|sets?)|bath ?robes?|robes?)\b/i.test(head))r.category='Sleepwear';
   if(!r.category&&/^(?:crocs|birkenstock|vans|converse|ugg|altra|hoka|hey dude|skechers)$/i.test(r.brand))r.category='Shoes';
-  const cm=n.match(new RegExp('\\b(?:'+COLORS.split('|').sort((a,b)=>b.length-a.length).join('|')+')\\b','i'));if(cm)r.color=cm[0].toLowerCase();
+  const C1='(?:(?:light|dark|bright|pale) )?(?:'+COLORS.split('|').sort((a,b)=>b.length-a.length).join('|')+')';n=n.replace(new RegExp('\\b('+C1+') ?[&/] ?(?='+C1+'\\b)','gi'),'$1 and ');
+  const cm=n.match(new RegExp('\\b'+C1+'(?:(?:, '+C1+')*,? and '+C1+')\\b','i'))||n.match(new RegExp('\\b(?:'+COLORS.split('|').sort((a,b)=>b.length-a.length).join('|')+')\\b','i'));if(cm){r.color=cm[0].toLowerCase();n=n.replace(cm[0],cm[0].replace(/,/g,''))}
   n=n.replace(/^([2-9]) (?=\D+s$)/i,(_,d)=>{r.n=r.n||+d;return''});
   n=neat(n,r);
   r.name=n?n[0].toUpperCase()+n.slice(1):'';return r}
@@ -822,19 +826,21 @@ const SR=window.claude?null:window.SpeechRecognition||window.webkitSpeechRecogni
 let micOK=!!SR;
 const tabs=m=>photoAI?`<div class="seg" role="group" aria-label="How to add"><button data-a="add" aria-pressed="${m===1}">One piece</button><button data-a="pile" aria-pressed="${m===2}">A whole pile</button></div>`:'';
 const how=()=>micOK?'Tap the mic and say it.':'Tap the box, then the mic on your keyboard, and say it. Typing works too.';
-let spot='';
+let spot='',hush=0;
+const marks=(f,o)=>`<div class="seg">${o.map(([v,l])=>`<button data-mark="${f}" data-val="${v}" aria-pressed="false">${l}</button>`).join('')}</div>`;
 function addSheet(){
   shots=[];draft={photo:'',text:''};tool().then(f=>f.learn()).catch(()=>{});const last=all().at(-1);
   sheet(`<div class="top"><h2>${run?'Laundry day':'Add a piece'}</h2><button data-a="${run?'finish':'close'}">${run?(run.n?`Finish (${run.n})`:'Finish'):'Close'}</button></div>`+tabs(1)+`<button class="snap" id="snap" data-a="onephoto">${cameraIcon}<span>Take a photo</span><small>Lay it flat on a plain floor or bed, in daylight, with space around it.</small></button><div class="shotbar" id="shotbar" role="status"></div>
-<div class="lab"><label for="said">Brand, size and fit</label><p class="soft" id="how" style="font-weight:400">The photo fills in the type and color. ${how()} For example, “Old Navy, size 32 30${run?.kind==='laundry'?'.” It counts as Keep and fits, since you wear it.':', they fit, keep.”'}</p><div class="say"><textarea id="said" rows="3" autocapitalize="sentences"></textarea>${micOK?`<button class="mic main" id="mic" data-a="mic" aria-label="Speak">${micIcon}</button>`:''}</div></div>
+<div class="lab"><label for="said">Brand and size</label><p class="soft" id="how" style="font-weight:400">The photo fills in the type and color. ${how()} For example, “Old Navy, size 32 30.”${run?.kind==='laundry'?' It counts as Keep and fits, since you wear it.':''}</p><div class="say"><textarea id="said" rows="3" autocapitalize="sentences"></textarea>${micOK?`<button class="mic main" id="mic" data-a="mic" aria-label="Speak">${micIcon}</button>`:''}</div></div>
 <div class="ideas">${last?.name?`<button data-a="same">Same as last: ${esc(last.name)}</button>`:''}${photoAI?'<button data-a="tag">Read the tag</button>':''}</div>
 <div class="got" id="got" role="status"></div><div class="ideas" id="ideas"></div>
+<div class="lab own mark" role="group" aria-label="Does it fit?"><span>Does it fit?</span>${marks('fits',[['yes','Yes'],['no','No']])}</div><div class="lab own mark" role="group" aria-label="Keep it?"><span>Keep it?</span>${marks('status',[['keep','Keep'],['maybe','Maybe'],['go','Let go']])}</div>
 <div class="lab own"><span>Type</span><button class="pick" data-a="allTypes" aria-expanded="false"></button></div>${typePick('type','Other','hidden')}<div class="ideas" id="maybe"></div><div id="typebox"></div><div class="lab own" id="huerow" hidden><span>Color</span><select id="hue" aria-label="Color"></select></div>
 <div class="lab own"><span>How many do you own?</span><span id="count">${stepper(1,'')}</span></div>
 <label>Where is it kept? (optional)<input id="spot" maxlength="40" list="spots" autocomplete="off" placeholder="Top drawer" value="${esc(spot)}"></label><datalist id="spots">${[...new Set([...top(here(),'place',6),'Top drawer','Bottom drawer','Closet rail','Closet shelf','Shoe rack'])].map(p=>`<option value="${esc(p)}">`).join('')}</datalist><div class="seg"><button data-a="save" id="save" disabled>${run?'Save, finish':'Save'}</button><button class="main" data-a="saveNext" id="savenext" disabled>${run?'Save, next':'Save, add another'}</button></div>${run?'':'<button class="link" data-a="toLaundry">Doing laundry? Use Laundry day</button>'}`)}
 const line=x=>[x.brand,x.name].filter(Boolean).join(' ')+(x.size?', size '+x.size:'');
 const top=(l,f,n)=>{const c={};for(const x of l)if(x[f])c[x[f]]=(c[x[f]]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n).map(e=>e[0])};
-const read=t=>{const r=hear(t,known()),own=[...mine(),...BUILTIN.filter(c=>settings.labels?.[c]).map(c=>({n:c,say:label(c)}))].find(o=>new RegExp('(?<![\\p{L}\\d])'+rx(o.say||o.n).replace(/s$/i,'')+'(?:e?s)?(?![\\p{L}\\d])','iu').test(t));if(own){r.category=own.n;r.named=true}r.told=!!r.category;if(draft?.type)r.category=draft.type;if(run?.kind==='laundry'){r.fits=r.fits||'yes';r.status=r.status||(r.fits==='no'?'':'keep')}return r};
+const read=t=>{const r=hear(t,known()),own=[...mine(),...BUILTIN.filter(c=>settings.labels?.[c]).map(c=>({n:c,say:label(c)}))].find(o=>new RegExp('(?<![\\p{L}\\d])'+rx(o.say||o.n).replace(/s$/i,'')+'(?:e?s)?(?![\\p{L}\\d])','iu').test(t));if(own){r.category=own.n;r.named=true}r.told=!!r.category;if(draft?.type)r.category=draft.type;if(draft?.fits!=null)r.fits=draft.fits;if(draft?.status!=null)r.status=draft.status;if(run?.kind==='laundry'){r.fits=r.fits||'yes';r.status=r.status||(r.fits==='no'?'':'keep')}return r};
 function ideas(r){ // sizes and brands this person already uses for this kind of thing
   if(!r.category)return'';const l=all().filter(x=>x.category===r.category),o=[];
   if(!r.size){const b=l.filter(x=>r.brand&&x.brand===r.brand);for(const v of[...new Set([...top(b,'size',2),...top(l,'size',2)])].slice(0,2))o.push(['size '+v,'Size '+v])}
@@ -849,21 +855,22 @@ async function readTag(f){
     if(b||z){draft.tag={brand:b,size:z};heard()}}
   catch{if($('said')===box)h.textContent='The tag could not be read just now. Say the brand and size instead.'}}
 const known=()=>[...new Set(all().map(x=>x.brand).filter(b=>b&&b.length>2))];
+function typing(){draft.text=$('said').value;if(draft.text.trim())$('save').disabled=$('savenext').disabled=false;clearTimeout(hush);const d=draft;hush=setTimeout(()=>{hush=0;if(d===draft&&$('said'))heard()},700)}
 function heard(){
-  const t=$('said').value;draft.text=t;const r=facts(draft),tag=draft.tag,g=draft.see;if(r.n!==draft.said){draft.said=r.n;if(r.n){draft.n=many(r);$('count').innerHTML=stepper(draft.n,'')}}if(!$('typebox').firstChild)$('type').value=draft.type||r.category||'Other';nowType();const ok=!!(t.trim()||draft.photo||tag);$('ideas').innerHTML=ideas(r);
+  clearTimeout(hush);hush=0;const t=$('said').value;draft.text=t;const r=facts(draft),tag=draft.tag,g=draft.see;if(r.n!==draft.said){draft.said=r.n;if(r.n){draft.n=many(r);$('count').innerHTML=stepper(draft.n,'')}}if(!$('typebox').firstChild)$('type').value=draft.type||r.category||'Other';nowType();const ok=!!(t.trim()||draft.photo||tag);$('ideas').innerHTML=ideas(r);
   const more=g&&r.guess?[...new Set([...(g.near||[]),...(OFTEN[r.category]||[])])].filter(c=>c!==r.category).slice(0,3):[];
   $('maybe').innerHTML=more.length?`<span class="soft">Not right?</span>`+more.map(c=>`<button data-ptype="${esc(c)}">${esc(label(c))}</button>`).join(''):'';
   $('huerow').hidden=!g;if(g){const c=(r.color||'')[0]?.toUpperCase()+(r.color||'').slice(1);$('hue').innerHTML=[...new Set([c,...COLORNAMES,'Multicolor'])].filter(Boolean).map(n=>`<option${n===c?' selected':''}>${esc(n)}</option>`).join('')}
-  $('got').innerHTML=t.trim()||tag||g?[['Item',r.name],['Brand',r.brand],['Size',r.size],['Fits',{yes:'yes',no:'no'}[r.fits]],['Decision',ST[r.status]],['Then',r.status==='go'&&WAYS[r.way]]].filter(a=>a[1]).map(([l,v])=>`<span><i style="display:block;font-style:normal">${l}: <b>${esc(v)}</b></i></span>`).join(''):'';
-  $('save').disabled=$('savenext').disabled=!ok}
+  $('got').innerHTML=t.trim()||tag||g?[['Item',r.name],['Brand',r.brand],['Size',r.size],['Then',r.status==='go'&&WAYS[r.way]]].filter(a=>a[1]).map(([l,v])=>`<span><i style="display:block;font-style:normal">${l}: <b>${esc(v)}</b></i></span>`).join(''):'';
+  for(const b of document.querySelectorAll('[data-mark]'))b.setAttribute('aria-pressed',r[b.dataset.mark]===b.dataset.val);$('save').disabled=$('savenext').disabled=!ok}
 function keepDraft(){
-  rec?.abort?.();const r=facts(draft);
+  rec?.abort?.();if(hush)heard();const r=facts(draft);
   spot=$('spot').value.trim();spot=spot&&spot[0].toUpperCase()+spot.slice(1);const x={...fromRun(),place:spot,id:uid(),made:Date.now(),name:r.name||[r.color,r.category&&label(r.category)].filter(Boolean).join(' ')||'Unnamed piece',n:many(draft),category:r.category||'Other',brand:r.brand,color:r.color,size:r.size,fits:r.fits,status:r.status,way:r.way||'donate',worn:r.worn,notes:'',gone:false,photo:draft.photo,...(draft.bd?{tidied:2,bd:draft.bd,cut:pack(draft.layer)}:{tidied:draft.layer?-1:0})};
   draft.saved=x.id;draft.was=[x.name,x.category,x.color].join('|');save(x);if(run)run.n++;draft=null;return x}
 function listen(){
   if(rec){rec.stop();return}
   const box=$('said'),base=box.value.trim();let r;try{r=rec=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;r.continuous=false;
-  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;if($('said')!==box)return;box.value=(base?base+', ':'')+t.trim();heard()};
+  r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;if($('said')!==box)return;box.value=(base?base+', ':'')+t.trim();e.results[e.results.length-1].isFinal?heard():typing()};
   r.onerror=e=>{if(!$('how'))return;if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){micOK=false;$('mic')?.remove();$('how').textContent='The mic button is not available here. '+how()}else if(e.error==='no-speech')$('how').textContent='Nothing was heard. Tap the mic and try again.';else if(e.error==='network')$('how').textContent='Speech needs a connection. '+'You can type it instead.'};
   r.onend=()=>{rec=null;$('mic')?.classList.remove('on');$('mic')?.setAttribute('aria-label','Speak')};
   r.start();$('mic').classList.add('on');$('mic').setAttribute('aria-label','Stop listening')}catch{rec=null;micOK=false;$('mic')?.remove();$('how').textContent=how()}}
@@ -882,7 +889,7 @@ async function onePhoto(f){
   const job=d.job=(async()=>{let r;try{r=await studio(c)}catch{r={why:'error'}}return r})(),r=await job;
   if(d.job!==job)return;                       // a newer photo was taken meanwhile
   see(c,r).catch(()=>null).then(g=>{if(!g||d.job!==job)return;d.see=g;
-    if(d===draft)return heard();                 // still on the sheet
+    if(d===draft)return hush||heard();                 // still on the sheet
     const x=items.get(d.saved);if(!x||[x.name,x.category,x.color].join('|')!==d.was)return; // saved before it finished, and not edited since
     const keep=draft;draft=d;const f=facts(d);draft=keep;change(x.id,{name:f.name||x.name,category:f.category||x.category,color:f.color,brand:x.brand||f.brand});if(!$('sheet').open)draw()});
   if(r.layer){d.layer=r.layer;d.bd=myBack();d.photo=merge(r.layer,d.bd)}
@@ -1072,6 +1079,7 @@ document.addEventListener('click',e=>{
   if(d.art){artSet=true;return setArt(d.art)}if(d.tdel)return dropType(d.tdel);if(d.ptype)return pickType(d.ptype);if(d.linen)return void linenOne(b);if('bd'in d)return pickBack(d.bd);
   if(d.fit){const x=items.get(b.closest('.sort').dataset.id);change(x.id,{fits:x.fits===d.fit?'':d.fit});return draw()}
   if(d.st)return decide(b.closest('.sort').dataset.id,d.st)
+  if(d.mark){if(!draft)return;heard();draft[d.mark]=b.getAttribute('aria-pressed')==='true'?'':d.val;return heard()}
   if(d.set){change(cur,{[d.set]:d.val});for(const o of b.parentNode.children)o.setAttribute('aria-pressed',o===b);return}
   if(d.gone){const x=items.get(d.gone);change(d.gone,{gone:!x.gone});return draw()}
   if(d.del){const x=items.get(d.del);cur=null;drop(d.del);if($('sheet').open)$('sheet').close();else draw();toast('Removed '+(x?.name||'item'),x&&(()=>{save(x);draw();toast((x.name||'Item')+' is back')}),20000)}});
@@ -1080,7 +1088,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='hue'){draft.color=t.value.toLowerCase();return heard()}
   if(t.id==='type'){draft.type=t.value;$('typebox').innerHTML='';return heard()}
   if(t.id==='tname'){$('terr').hidden=true;if(!artSet)setArt(guessArt(t.value));return}
-  if(t.id==='said')heard();
+  if(t.id==='said')typing();
   if(t.id==='q'){q=t.value;tiles()}
   if(t.dataset.f){const id=cur||t.closest('.sort')?.dataset.id;clearTimeout(t.w);const v=t.value;const x=items.get(id);if(!x)return;items.set(id,{...x,[t.dataset.f]:v});t.w=setTimeout(()=>{const y=items.get(id);if(y)save(y)},500)}});
 document.addEventListener('change',e=>{const t=e.target;
